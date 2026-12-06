@@ -1,0 +1,112 @@
+# leanbump
+
+Move a Lean 4 project to a newer Mathlib release and repair it until `lake build` passes. One release at a time, one git commit per green release, and a report that labels every change.
+
+## Quick start
+
+Node 18+, git, and [elan](https://github.com/leanprover/elan). No npm dependencies. In your project's checkout, on a clean tree:
+
+```sh
+git clone https://github.com/grain64-labs/leanbump ~/leanbump
+cd /path/to/your/lean/project
+export ANTHROPIC_API_KEY=...          # or OPENROUTER_API_KEY; leave both unset for deterministic fixes only
+node ~/leanbump/bin/leanbump.mjs run --to v4.36.0
+```
+
+Or without cloning: `npx github:grain64-labs/leanbump run --to v4.36.0`.
+
+Then check it yourself:
+
+```sh
+lake build                 # exit 0 when the target is green
+git log --oneline          # one "Bump Mathlib to v4.N.0" commit per green release
+cat leanbump-report.md     # what changed and why, ready to paste into a PR
+```
+
+The release you are on is read from `lake-manifest.json` (then `lean-toolchain`); `--to` defaults to the latest `v4.N.0` tag.
+
+## What it does, per Mathlib release from your pin to the target
+
+1. Moves `lean-toolchain` and the Mathlib entry of `lakefile.lean` / `lakefile.toml` / `lake-manifest.json`, runs `lake update mathlib`, `lake exe cache get` and `lake build`.
+2. Deterministic fixes, no model: rewrites every name the compiler reports as deprecated to the replacement it names, then the names in Mathlib's rename map for that release. Each batch is kept only if `lake build` reports no more errors than before.
+3. If a model key is set, an agent loop on what is left: the model sees each error with its goal state and the lines around it, may ask to read a file or grep Mathlib's sources, and answers with exact-match edits. An edit whose `old` text is not found exactly once is rejected; an iteration that makes the build worse is reverted. At most 8 model calls per release (`--max-iters`).
+4. Green: one commit for that release, then the next release. Not green: the tree is reset to the last green release, the attempt is kept on a branch `leanbump/attempt-v4.N.0`, and the run stops.
+
+It never adds `sorry`, `admit` or `axiom` to make a build pass: an edit that does is rejected.
+
+## The report
+
+`leanbump-report.md` and `leanbump-report.json`, per release:
+
+- errors at the new pin, after the deterministic fixes, and at the end;
+- every change, `file:line`, labelled `rename`, `signature` or `reproof`, with who made it (compiler deprecation, rename map, agent) and a one-line reason;
+- every unresolved error with its goal state;
+- wall-clock, model calls, iterations, and tokens in and out (the provider's count; an estimate, characters / 4, when it gives none, and the report says so).
+
+On the terminal, the last lines say how many errors were fixed without a model and what the model did.
+
+## Results on eight public projects (v4.35.0 to v4.36.0, December 2026)
+
+| project | result | errors at new pin → after | edits: deprecation / agent | model calls |
+|---|---|---|---|---|
+| RemyDegenne/kolmogorov_extension4 | green | 5 → 0 | 0 / 1 | 1 |
+| chenle02/neumann-cosine-lean | green, no model needed | 0 → 0 | 4 / 0 | 0 |
+| girving/interval | green | 2 → 0 | 2 / 2 | 2 |
+| girving/ray | green | 1 → 0 | 2 / 10 | 6 |
+| mortarsanjaya/IMOSLLean4 | green | 54 → 0 | 22 / 32 | 2 |
+| jaalonso/Calculemus2 | green | 2 → 0 | 0 / 2 | 1 |
+| oOo0oOo/LeanSage (v4.34.1, two releases) | green | 1 → 0 | 0 / 2 | 4 |
+| Lean-MoDS/StatsMLlib | green at v4.35.0; v4.36.0 left 24 errors, listed | 29 → 24 | 32 / 5 | 4 |
+
+How to read this:
+- The agent replies in these runs were written by a model in an interactive session through `--agent handoff` (below), not through an API key, and each reply was compiled file by file before leanbump rebuilt. leanbump built, measured, kept or reverted every reply exactly as it does with a key. So the table shows that the loop and its edits reach a green build; it is not a score for one API model running unattended.
+- In this set the deterministic fixes cleared 0 errors at the new pin: the breakage was not plain renames. The 62 deprecation rewrites they kept fix warnings that become errors when Mathlib deletes the old names.
+- Three projects first drawn for this set were replaced because they did not build at their own pin (a broken dependency, or a pin to a Mathlib fork). leanbump refuses a Mathlib fork pin up front.
+- StatsMLlib was stopped at iteration 4 of 8 for time, not by the cap.
+- Leanbump work took 4 to 60 minutes per project, most of it `lake build`.
+
+## Options
+
+```
+leanbump run [--to v4.N.0] [options]       bump and repair, one commit per green release
+leanbump run --resume                      continue after a handed-off model reply
+leanbump scan [dir] [--to v4.N.0] [--json] list renamed or removed names only (no build)
+
+--from TAG        current release (default: read from the project)
+--dir DIR         the project checkout (default: current directory)
+--no-agent        deterministic fixes only, even if a model key is set
+--agent handoff   write each model request to .leanbump/ and stop; reply in a file, then --resume
+--model NAME      default claude-sonnet-5-5 (Anthropic) or anthropic/claude-sonnet-5.5 (OpenRouter)
+--max-iters N     model calls per release (default 8)
+--build-timeout S stop a single `lake build` after S seconds
+--map FILE        a saved rename-map slice (works offline)
+--allow-dirty     run on a tree with uncommitted changes
+```
+
+Exit code 0 when the target is green, 1 when it stopped earlier (the tree is then green at the last good release), 3 on handoff.
+
+**Bring any model.** `LEANBUMP_AGENT_CMD` names a command that reads `{"system","prompt"}` JSON on stdin and prints the reply. `--agent handoff` writes each request to `.leanbump/request-<tag>-<n>.md`; put the reply in `.leanbump/response-<tag>-<n>.json` and run `leanbump run --resume`.
+
+**What leaves your machine.** Without a key, only the rename-map slice for your two releases is downloaded from leanbump.grain64.com; your source stays local. With a key, the error messages, goal states, the lines around each error and the files the model asks to read go to the provider you chose, with your key.
+
+## Before a bump: the scan
+
+`leanbump scan /path/to/project --to v4.36.0` lists every renamed or removed Mathlib name the project uses, `file:line:col`, with its replacement, without building anything. Exit code 1 when a name is gone at the target: usable as a CI check. It replaces the earlier `leanbump-scan` repository.
+
+## Test
+
+```sh
+npm test
+```
+
+Unit tests, including the Anthropic and OpenRouter providers against a local mock server. No network, no Lean needed.
+
+## More
+
+[Leanbump](https://leanbump.grain64.com/): look up any old Mathlib name, scan a public repo in the browser, and the data behind the tool:
+
+- [What a Mathlib bump breaks in 8 real Lean projects](https://leanbump.grain64.com/benchmark/)
+- [How long a Mathlib deprecation warning lasts](https://leanbump.grain64.com/alias-lifespan/)
+- [Mathlib update tools compared](https://leanbump.grain64.com/alternatives/)
+
+Apache-2.0.

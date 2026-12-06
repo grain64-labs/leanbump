@@ -1,0 +1,13 @@
+{
+  "name": "leanbump",
+  "version": "0.2.0",
+  "description": "Move a Lean 4 project to a newer Mathlib release and repair it until lake build passes: one commit per green release, every change labelled.",
+  "type": "module",
+  "bin": { "leanbump": "bin/leanbump.mjs", "leanbump-scan": "bin/leanbump-scan.mjs" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=18" },
+  "license": "Apache-2.0",
+  "homepage": "https://leanbump.grain64.com",
+  "repository": { "type": "git", "url": "https://github.com/grain64-labs/leanbump" },
+  "keywords": ["lean4", "mathlib", "lean", "theorem-proving", "formal-verification", "migration", "cli"]
+}
