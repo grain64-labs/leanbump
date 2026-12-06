@@ -25,6 +25,33 @@ cat leanbump-report.md     # what changed and why, ready to paste into a PR
 
 The release you are on is read from `lake-manifest.json` (then `lean-toolchain`); `--to` defaults to the latest `v4.N.0` tag.
 
+## In CI: the bump arrives as a pull request
+
+Add `.github/workflows/mathlib-bump.yml`:
+
+```yaml
+name: Mathlib bump
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grain64-labs/leanbump@v2
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}   # optional
+```
+
+and tick **Allow GitHub Actions to create and approve pull requests** in Settings → Actions → General. Green at the target: a pull request with one commit per release and every change labelled. Part of the way: the releases that build, plus each error left at the next one with its goal state. None: an issue with that list. Inputs, outputs and what is uploaded: [leanbump.grain64.com/docs/ci/](https://leanbump.grain64.com/docs/ci/).
+
 ## What it does, per Mathlib release from your pin to the target
 
 1. Moves `lean-toolchain` and the Mathlib entry of `lakefile.lean` / `lakefile.toml` / `lake-manifest.json`, runs `lake update mathlib`, `lake exe cache get` and `lake build`.

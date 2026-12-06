@@ -1,0 +1,673 @@
+{
+ "tool": "leanbump 0.2.0",
+ "project": "/home/runner/work/project",
+ "branch": "main",
+ "start_commit": "0beba0375b154a28ac53dea13f9da32e37ba29ba",
+ "from": "v4.34.1",
+ "target": "v4.36.0",
+ "started_at": "2026-12-05T16:51:25.439Z",
+ "tags": [
+  {
+   "tag": "v4.35.0",
+   "from": "v4.34.1",
+   "status": "green-no-edits",
+   "toolchain": "leanprover/lean4:v4.35.0",
+   "errors_before": 0,
+   "errors_after_deterministic": 0,
+   "errors_after": 0,
+   "deprecation_warnings_before": 0,
+   "deterministic": [
+    {
+     "pass": "compiler-deprecation",
+     "candidates": 0,
+     "applied": 0,
+     "kept": false,
+     "errors_before": 0,
+     "errors_after": 0
+    },
+    {
+     "pass": "rename-map",
+     "candidates": 0,
+     "applied": 0,
+     "kept": false,
+     "errors_before": 0,
+     "errors_after": 0
+    }
+   ],
+   "changes": [],
+   "unresolved": [],
+   "iterations": 0,
+   "model_calls": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "measured": true
+   },
+   "wall_clock_s": 1009.4,
+   "agent_wait_s": 0,
+   "builds": 1,
+   "build_s": 604.2,
+   "cache_s": 63.3,
+   "commit": "660e6f561b30c28642744d8b8739503c9436b7cb",
+   "attempt_branch": null,
+   "notes": [
+    "rename map not loaded (HTTP 400); the rename pass was skipped"
+   ],
+   "errors_fixed_without_model": 0
+  },
+  {
+   "tag": "v4.36.0",
+   "from": "v4.35.0",
+   "status": "failed",
+   "toolchain": "leanprover/lean4:v4.36.0",
+   "errors_before": 29,
+   "errors_after_deterministic": 29,
+   "errors_after": 24,
+   "deprecation_warnings_before": 36,
+   "deterministic": [
+    {
+     "pass": "compiler-deprecation",
+     "candidates": 36,
+     "applied": 32,
+     "kept": true,
+     "errors_before": 29,
+     "errors_after": 29,
+     "errors_in_edited_files": {
+      "before": 12,
+      "after": 12
+     }
+    },
+    {
+     "pass": "rename-map",
+     "candidates": 0,
+     "applied": 0,
+     "kept": false,
+     "errors_before": 29,
+     "errors_after": 29
+    }
+   ],
+   "changes": [
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Poincare/RademacherApproximation.lean",
+     "line": 49,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.Measure.coe_smul -> FunLike.coe_smul (compiler deprecation notice)",
+     "before": "Measure.coe_smul",
+     "after": "FunLike.coe_smul"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Poincare/RademacherApproximation.lean",
+     "line": 49,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.Measure.coe_add -> FunLike.coe_add (compiler deprecation notice)",
+     "before": "Measure.coe_add",
+     "after": "FunLike.coe_add"
+    },
+    {
+     "file": "StatsMLlib/Probability/Concentration/EfronStein.lean",
+     "line": 1994,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_zero -> eNorm_zero (compiler deprecation notice)",
+     "before": "enorm_zero",
+     "after": "eNorm_zero"
+    },
+    {
+     "file": "StatsMLlib/Probability/Concentration/EfronStein.lean",
+     "line": 2260,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_zero -> eNorm_zero (compiler deprecation notice)",
+     "before": "enorm_zero",
+     "after": "eNorm_zero"
+    },
+    {
+     "file": "StatsMLlib/LearningTheory/PACBayes/Catoni.lean",
+     "line": 114,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "coe_nnnorm -> coe_nnNorm (compiler deprecation notice)",
+     "before": "coe_nnnorm",
+     "after": "coe_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 209,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal -> MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal (compiler deprecation notice)",
+     "before": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal",
+     "after": "MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 211,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 235,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Measurable.nnnorm -> Measurable.nnNorm (compiler deprecation notice)",
+     "before": "Measurable.nnnorm",
+     "after": "Measurable.nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 271,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "coe_nnnorm -> coe_nnNorm (compiler deprecation notice)",
+     "before": "coe_nnnorm",
+     "after": "coe_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 271,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "coe_nnnorm -> coe_nnNorm (compiler deprecation notice)",
+     "before": "coe_nnnorm",
+     "after": "coe_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 291,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "nnnorm_zero -> nnNorm_zero (compiler deprecation notice)",
+     "before": "nnnorm_zero",
+     "after": "nnNorm_zero"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 292,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Filter.Tendsto.nnnorm -> Filter.Tendsto.nnNorm (compiler deprecation notice)",
+     "before": "Filter.Tendsto.nnnorm",
+     "after": "Filter.Tendsto.nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 329,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal -> MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal (compiler deprecation notice)",
+     "before": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal",
+     "after": "MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 331,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 396,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Measurable.nnnorm -> Measurable.nnNorm (compiler deprecation notice)",
+     "before": "Measurable.nnnorm",
+     "after": "Measurable.nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 422,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal -> MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal (compiler deprecation notice)",
+     "before": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal",
+     "after": "MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 424,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 439,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "coe_nnnorm -> coe_nnNorm (compiler deprecation notice)",
+     "before": "coe_nnnorm",
+     "after": "coe_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 439,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "coe_nnnorm -> coe_nnNorm (compiler deprecation notice)",
+     "before": "coe_nnnorm",
+     "after": "coe_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 454,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "nnnorm_zero -> nnNorm_zero (compiler deprecation notice)",
+     "before": "nnnorm_zero",
+     "after": "nnNorm_zero"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 455,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Filter.Tendsto.nnnorm -> Filter.Tendsto.nnNorm (compiler deprecation notice)",
+     "before": "Filter.Tendsto.nnnorm",
+     "after": "Filter.Tendsto.nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 491,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal -> MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal (compiler deprecation notice)",
+     "before": "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal",
+     "after": "MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 493,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Cutoff.lean",
+     "line": 653,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Real.enorm_eq_ofReal -> Real.eNorm_eq_ofReal (compiler deprecation notice)",
+     "before": "Real.enorm_eq_ofReal",
+     "after": "Real.eNorm_eq_ofReal"
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 409,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 426,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 837,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "enorm_eq_nnnorm -> eNorm_eq_nnNorm (compiler deprecation notice)",
+     "before": "enorm_eq_nnnorm",
+     "after": "eNorm_eq_nnNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 838,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "MeasureTheory.enorm_integral_le_lintegral_enorm -> MeasureTheory.eNorm_integral_le_lintegral_eNorm (compiler deprecation notice)",
+     "before": "enorm_integral_le_lintegral_enorm",
+     "after": "eNorm_integral_le_lintegral_eNorm"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 464,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Real.enorm_eq_ofReal_abs -> Real.eNorm_eq_ofReal_abs (compiler deprecation notice)",
+     "before": "Real.enorm_eq_ofReal_abs",
+     "after": "Real.eNorm_eq_ofReal_abs"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 552,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Real.enorm_eq_ofReal_abs -> Real.eNorm_eq_ofReal_abs (compiler deprecation notice)",
+     "before": "Real.enorm_eq_ofReal_abs",
+     "after": "Real.eNorm_eq_ofReal_abs"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 696,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Real.enorm_eq_ofReal_abs -> Real.eNorm_eq_ofReal_abs (compiler deprecation notice)",
+     "before": "Real.enorm_eq_ofReal_abs",
+     "after": "Real.eNorm_eq_ofReal_abs"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 946,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Real.enorm_eq_ofReal_abs -> Real.eNorm_eq_ofReal_abs (compiler deprecation notice)",
+     "before": "Real.enorm_eq_ofReal_abs",
+     "after": "Real.eNorm_eq_ofReal_abs"
+    },
+    {
+     "file": "StatsMLlib/Analysis/NormedSpace/CoveringNumber/Euclidean.lean",
+     "line": 35,
+     "label": "signature",
+     "by": "agent",
+     "reason": "PiLp.instPseudoMetricSpace is noncomputable in the new Mathlib; the compiler asks for the noncomputable marker",
+     "before": "abbrev euclideanBall (R : ℝ)",
+     "after": "noncomputable abbrev euclideanBall (R : ℝ)",
+     "iteration": 3
+    },
+    {
+     "file": "StatsMLlib/Statistics/Regression/LeastSquares/Linear/EuclideanReduction.lean",
+     "line": 115,
+     "label": "signature",
+     "by": "agent",
+     "reason": "depends on designMatrixMul, which is noncomputable; the compiler asks for the marker",
+     "before": "def designMatrixRange (n d : ℕ)",
+     "after": "noncomputable def designMatrixRange (n d : ℕ)",
+     "iteration": 3
+    },
+    {
+     "file": "StatsMLlib/Statistics/Regression/LeastSquares/Linear/EuclideanReduction.lean",
+     "line": 120,
+     "label": "signature",
+     "by": "agent",
+     "reason": "PiLp.instPseudoMetricSpace is noncomputable in the new Mathlib; the compiler asks for the marker",
+     "before": "def euclideanBallOrigin (n : ℕ)",
+     "after": "noncomputable def euclideanBallOrigin (n : ℕ)",
+     "iteration": 3
+    },
+    {
+     "file": "StatsMLlib/Statistics/Regression/LeastSquares/Linear/EuclideanReduction.lean",
+     "line": 124,
+     "label": "signature",
+     "by": "agent",
+     "reason": "depends on euclideanBallOrigin, now noncomputable; the compiler asks for the marker",
+     "before": "def euclideanLocalizedBall (n d : ℕ)",
+     "after": "noncomputable def euclideanLocalizedBall (n d : ℕ)",
+     "iteration": 3
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Representation.lean",
+     "line": 109,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Matrix.mul_apply is now protected (Mathlib/Data/Matrix/Mul.lean:307), so under `open Matrix` the bare name resolves to Pi.mul_apply, whose pattern (?f * ?g) ?x does not occur",
+     "before": "  rw [← covSqrt_mul_self ρ hρ, mul_apply]",
+     "after": "  rw [← covSqrt_mul_self ρ hρ, Matrix.mul_apply]",
+     "iteration": 3
+    }
+   ],
+   "unresolved": [
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Poincare/LevyContinuity.lean",
+     "line": 182,
+     "col": 59,
+     "kind": "other",
+     "message": "`fun_prop` was unable to prove `Measurable ?m.204`",
+     "goal": "Issues:"
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Poincare/EfronStein.lean",
+     "line": 484,
+     "col": 21,
+     "kind": "proof-failed",
+     "message": "Tactic `unfold` failed to unfold `condExpExceptCoord` in",
+     "goal": "(1 / 2) • f (rademacherSumProd n (Function.update x i 1)) +\n      (1 / 2) • f (rademacherSumProd n (Function.update x i (-1))) =\n    Bool.rec (motive := fun x ↦ x.Reflects (CompleteSpace ℝ) → ℝ) (fun x ↦ 0)\n      (fun x_1 ↦\n        if hf : Integrable (fun y ↦ f (rademacherSumProd n (Function.update x i y))) rademacherMeasure then\n          L1.integral (Integrable.toL1 (fun y ↦ f (rademacherSumProd n (Function.update x i y))) hf)\n        else 0)\n      (decide (CompleteSpace ℝ)) ⋯"
+    },
+    {
+     "file": "StatsMLlib/LearningTheory/Rademacher/Symmetrization.lean",
+     "line": 485,
+     "col": 6,
+     "kind": "proof-failed",
+     "message": "Tactic `apply` failed: could not unify the conclusion of `Finset.measurable_sum Finset.univ`",
+     "goal": "Measurable fun a ↦ ∑ i, ?m.349 i a\nwith the goal\n  Measurable fun b ↦\n    Quot.lift (fun l ↦ List.foldr (fun x1 x2 ↦ x1 + x2) 0 l) ⋯\n      (Multiset.map (fun i ↦ ↑↑(σ i) * (f I (X (b.2 i).1) - f I (X (b.2 i).2))) Finset.univ.val)\n\nNote: The full type of `Finset.measurable_sum Finset.univ` is\n  (∀ i ∈ Finset.univ, Measurable (?m.349 i)) → Measurable fun a ↦ ∑ i, ?m.349 i a\n\ncase left.hf\nZ : Type w\nι : Type v\nf : ι → Z → ℝ\nΩ : Type u\ninst✝³ : MeasurableSpace Ω\nX : Ω → Z\nμ : Measure Ω\ninst✝² : IsProbabilityMeasure μ\ninst✝¹ : Countable ι\ninst✝ : Nonempty ι\nh𝓕 : ∀ (I : ι), Measurable (f I ∘ X)\nb : ℝ\nh𝓕' : ∀ (I : ι) (z : Z), |f I z| ≤ b\nn : ℕ\nc : ι → ℝ\nC : ℝ\nhC : ∀ (I : ι), |c I| ≤ C\nσ : Fin n → ↥{-1, 1}\na✝ : σ ∈ Finset.univ\nI : ι\n⊢ Measurable fun b ↦\n    Quot.lift (fun l ↦ List.foldr (fun x1 x2 ↦ x1 + x2) 0 l) ⋯\n      (Multiset.map (fun i ↦ ↑↑(σ i) * (f I (X (b.2 i).1) - f I (X (b.2 i).2))) Finset.univ.val)"
+    },
+    {
+     "file": "StatsMLlib/LearningTheory/Rademacher/Symmetrization.lean",
+     "line": 519,
+     "col": 6,
+     "kind": "proof-failed",
+     "message": "Tactic `apply` failed: could not unify the conclusion of `Finset.measurable_sum Finset.univ`",
+     "goal": "Measurable fun a ↦ ∑ i, ?m.238 i a\nwith the goal\n  Measurable fun b ↦\n    Quot.lift (fun l ↦ List.foldr (fun x1 x2 ↦ x1 + x2) 0 l) ⋯\n      (Multiset.map (fun i ↦ ↑↑(σ i.castSucc) * (f I (X (b.2 i).1) - f I (X (b.2 i).2))) Finset.univ.val)\n\nNote: The full type of `Finset.measurable_sum Finset.univ` is\n  (∀ i ∈ Finset.univ, Measurable (?m.238 i)) → Measurable fun a ↦ ∑ i, ?m.238 i a\n\ncase left.hf\nZ : Type w\nι : Type v\nf : ι → Z → ℝ\nΩ : Type u\ninst✝³ : MeasurableSpace Ω\nX : Ω → Z\nμ : Measure Ω\ninst✝² : IsProbabilityMeasure μ\ninst✝¹ : Countable ι\ninst✝ : Nonempty ι\nh𝓕 : ∀ (I : ι), Measurable (f I ∘ X)\nb : ℝ\nh𝓕' : ∀ (I : ι) (z : Z), |f I z| ≤ b\nn : ℕ\nc : ι → ℝ\nC : ℝ\nhC : ∀ (I : ι), |c I| ≤ C\nσ : Fin (n + 1) → ↥{-1, 1}\na✝ : σ ∈ Finset.univ\nI : ι\n⊢ Measurable fun b ↦\n    Quot.lift (fun l ↦ List.foldr (fun x1 x2 ↦ x1 + x2) 0 l) ⋯\n      (Multiset.map (fun i ↦ ↑↑(σ i.castSucc) * (f I (X (b.2 i).1) - f I (X (b.2 i).2))) Finset.univ.val)"
+    },
+    {
+     "file": "StatsMLlib/LearningTheory/Rademacher/Symmetrization.lean",
+     "line": 722,
+     "col": 8,
+     "kind": "other",
+     "message": "`simp` made no progress",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/LearningTheory/PACBayes/Catoni.lean",
+     "line": 140,
+     "col": 32,
+     "kind": "type-mismatch",
+     "message": "Application type mismatch: The argument",
+     "goal": "Finset.measurable_sum ?m.356 fun k x ↦ ?m.359\nhas type\n  Measurable fun a ↦ ∑ i ∈ ?m.356, ?m.355 i a\nbut is expected to have type\n  Measurable fun a ↦\n    Quot.lift (fun l ↦ List.foldr (fun x1 x2 ↦ x1 + x2) 0 l) ⋯\n      (Multiset.map (fun k ↦ ℓ a.2 ((Z ∘ a.1) k)) Finset.univ.val)\nin the application\n  Measurable.mul measurable_const (Finset.measurable_sum ?m.356 fun k x ↦ ?m.359)"
+    },
+    {
+     "file": "StatsMLlib/LinearAlgebra/Matrix/SingularValue.lean",
+     "line": 629,
+     "col": 2,
+     "kind": "other",
+     "message": "maximum recursion depth has been reached",
+     "goal": "use `set_option maxRecDepth <num>` to increase limit\nuse `set_option diagnostics true` to get diagnostic information"
+    },
+    {
+     "file": "StatsMLlib/Analysis/SoftMinMax.lean",
+     "line": 201,
+     "col": 0,
+     "kind": "other",
+     "message": "(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Analysis/SoftMinMax.lean",
+     "line": 218,
+     "col": 5,
+     "kind": "other",
+     "message": "(deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Analysis/SoftMinMax.lean",
+     "line": 221,
+     "col": 6,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant '_private.StatsMLlib.Analysis.SoftMinMax.0.hasFDerivAt_partial'",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/Analysis/SoftMinMax.lean",
+     "line": 248,
+     "col": 6,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant '_private.StatsMLlib.Analysis.SoftMinMax.0.hasFDerivAt_partial'",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 1167,
+     "col": 12,
+     "kind": "other",
+     "message": "(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 1163,
+     "col": 66,
+     "kind": "other",
+     "message": "(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 1097,
+     "col": 0,
+     "kind": "other",
+     "message": "(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Probability/Gaussian/Sobolev/Mollification.lean",
+     "line": 1353,
+     "col": 6,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant 'GaussianSobolev.gradient_L2_convergence_gaussian'",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/Probability/Moments/Cumulant.lean",
+     "line": 207,
+     "col": 6,
+     "kind": "proof-failed",
+     "message": "Tactic `apply` failed: could not unify the type of `Measurable.comp_aemeasurable' ?m.555 ?m.556`",
+     "goal": "AEMeasurable (fun x ↦ ?m.554 (?m.553 x)) ?m.551\nwith the goal\n  AEMeasurable (fun ω ↦ (Complex.exp ↑(t * X ω)).1) μ\n\ncase hF'_meas.hf\nΩ : Type u_1\nm : MeasurableSpace Ω\nμ : Measure Ω\ninst✝ : IsFiniteMeasure μ\nt a b : ℝ\nX : Ω → ℝ\nhX : AEMeasurable X μ\nh : ∀ᵐ (ω : Ω) ∂μ, X ω ∈ Set.Icc a b\nc : ℝ := ⋯\ne : ℝ → Ω → ℝ := ⋯\ne' : ℝ → Ω → ℝ := ⋯\n⊢ AEMeasurable (fun ω ↦ (Complex.exp ↑(t * X ω)).1) μ"
+    },
+    {
+     "file": "StatsMLlib/Probability/Moments/Cumulant.lean",
+     "line": 300,
+     "col": 4,
+     "kind": "other",
+     "message": "(deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 126,
+     "col": 0,
+     "kind": "other",
+     "message": "(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached",
+     "goal": "Note: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 211,
+     "col": 6,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant 'SubAddEnt.condExpFirstK_nonneg_ae'",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 311,
+     "col": 6,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant 'SubAddEnt.condExpFirstK_nonneg_ae'",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 895,
+     "col": 4,
+     "kind": "proof-failed",
+     "message": "Tactic `apply` failed: could not unify the conclusion of `@MeasurableSet.inter`",
+     "goal": "MeasurableSet (?s₁ ∩ ?s₂)\nwith the goal\n  MeasurableSet S\n\nNote: The full type of `@MeasurableSet.inter` is\n  ∀ {α : Type ?u.247} {m : MeasurableSpace α} {s₁ s₂ : Set α},\n    MeasurableSet s₁ → MeasurableSet s₂ → MeasurableSet (s₁ ∩ s₂)\n\nn : ℕ\nΩ : Type u_1\ninst✝¹ : MeasurableSpace Ω\nμs : Fin n → Measure Ω\ninst✝ : ∀ (i : Fin n), IsProbabilityMeasure (μs i)\ni : Fin n\nf : (Fin n → Ω) → ℝ\nhf_meas : Measurable f\nhf_nn : 0 ≤ᵐ[μˢ] f\nhf_int : Integrable f μˢ\ng : (Fin n → Ω) → (Fin n → Ω) → ℝ := fun w z ↦ f fun j ↦ if ↑j < ↑i.succ then w j else z j\nhmp : MeasurePreserving (fun p ↦ Function.update p.1 i p.2) (μˢ.prod (μs i)) μˢ\nbad : (Fin n → Ω) × Ω → Prop :=\n  fun p ↦ condExpFirstK i.succ f (Function.update p.1 i p.2) = 0 ∧ f (Function.update p.1 i p.2) > 0\nS : Set (Fin n → Ω) := {z | condExpFirstK i.succ f z = 0 ∧ f z > 0}\n⊢ MeasurableSet S"
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 972,
+     "col": 6,
+     "kind": "proof-failed",
+     "message": "Tactic `apply` failed: could not unify the conclusion of `@MeasurableSet.inter`",
+     "goal": "MeasurableSet (?s₁ ∩ ?s₂)\nwith the goal\n  MeasurableSet {p | condExpFirstK i.succ f p.1 = 0 ∧ f (φ p) > 0}\n\nNote: The full type of `@MeasurableSet.inter` is\n  ∀ {α : Type ?u.564} {m : MeasurableSpace α} {s₁ s₂ : Set α},\n    MeasurableSet s₁ → MeasurableSet s₂ → MeasurableSet (s₁ ∩ s₂)\n\nn : ℕ\nΩ : Type u_1\ninst✝¹ : MeasurableSpace Ω\nμs : Fin n → Measure Ω\ninst✝ : ∀ (i : Fin n), IsProbabilityMeasure (μs i)\ni : Fin n\nf : (Fin n → Ω) → ℝ\nhf_meas : Measurable f\nhf_nn : 0 ≤ᵐ[μˢ] f\nhf_int : Integrable f μˢ\ng : (Fin n → Ω) → (Fin n → Ω) → ℝ := fun w z ↦ f fun j ↦ if ↑j < ↑i.succ then w j else z j\nhmp : MeasurePreserving (fun p ↦ Function.update p.1 i p.2) (μˢ.prod (μs i)) μˢ\nbad : (Fin n → Ω) × Ω → Prop :=\n  fun p ↦ condExpFirstK i.succ f (Function.update p.1 i p.2) = 0 ∧ f (Function.update p.1 i p.2) > 0\nS : Set (Fin n → Ω) := {z | condExpFirstK i.succ f z = 0 ∧ f z > 0}\nhS_meas : MeasurableSet S\nh_bad_eq_preimage : {p | bad p} = (fun p ↦ Function.update p.1 i p.2) ⁻¹' S\nφ : (Fin n → Ω) × (Fin n → Ω) → Fin n → Ω := fun p j ↦ if ↑j < ↑i.succ then p.1 j else p.2 j\nhφ_def : φ = fun p j ↦ if ↑j < ↑i.succ then p.1 j else p.2 j\nhφ_meas : Measurable φ\nhφ_mp : MeasurePreserving φ (μˢ.prod μˢ) μˢ\nhT_φ : ∀ (x y : Fin n → Ω), condExpFirstK i.succ f (φ (x, y)) = condExpFirstK i.succ f x\nhφ_preimage : φ ⁻¹' S = {p | condExpFirstK i.succ f p.1 = 0 ∧ f (φ p) > 0}\nh_meas_eq : μˢ S = (μˢ.prod μˢ) (φ ⁻¹' S)\nhfφ_nn : 0 ≤ᵐ[μˢ.prod μˢ] f ∘ φ\nhfφ_ae_ae : ∀ᵐ (x : Fin n → Ω) (y : Fin n → Ω) ∂μˢ, 0 ≤ f (φ (x"
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 863,
+     "col": 6,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant 'SubAddEnt.condExpFirstK_nonneg_ae'",
+     "goal": null
+    },
+    {
+     "file": "StatsMLlib/Probability/Entropy/Conditional/Subadditivity.lean",
+     "line": 1049,
+     "col": 8,
+     "kind": "unknown-constant",
+     "message": "(kernel) unknown constant 'SubAddEnt.condExpFirstK_nonneg_ae'",
+     "goal": null
+    }
+   ],
+   "iterations": 4,
+   "model_calls": 4,
+   "tokens": {
+    "input": 27475,
+    "output": 1422,
+    "measured": false
+   },
+   "wall_clock_s": 3619.2,
+   "agent_wait_s": 15751.4,
+   "builds": 4,
+   "build_s": 4050.2,
+   "cache_s": 55,
+   "commit": null,
+   "attempt_branch": "leanbump/attempt-v4.36.0",
+   "notes": [
+    "the model returned no edits and asked for nothing more"
+   ],
+   "errors_fixed_without_model": 0
+  }
+ ],
+ "agent": {
+  "provider": "handoff",
+  "model": null
+ },
+ "finished_at": "2026-12-05T17:24:18.705Z",
+ "reached": "v4.35.0",
+ "green": false,
+ "totals": {
+  "tags_attempted": 2,
+  "tags_green": 1,
+  "errors_before": 29,
+  "errors_fixed_without_model": 0,
+  "changes": 37,
+  "changes_by_label": {
+   "rename": 33,
+   "signature": 4
+  },
+  "changes_by_source": {
+   "compiler-deprecation": 32,
+   "agent": 5
+  },
+  "unresolved": 24,
+  "model_calls": 4,
+  "iterations": 4,
+  "tokens_input": 27475,
+  "tokens_output": 1422,
+  "tokens_measured": false,
+  "wall_clock_s": 3619.2,
+  "agent_wait_s": 15751.4
+ }
+}

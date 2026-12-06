@@ -1,0 +1,611 @@
+{
+ "tool": "leanbump 0.2.0",
+ "project": "/home/runner/work/project",
+ "branch": "main",
+ "start_commit": "883b0326e585ac9a2148e5d67a4c335bb4f798be",
+ "from": "v4.35.0",
+ "target": "v4.36.0",
+ "started_at": "2026-12-05T17:26:16.134Z",
+ "tags": [
+  {
+   "tag": "v4.36.0",
+   "from": "v4.35.0",
+   "status": "green",
+   "toolchain": "leanprover/lean4:v4.36.0",
+   "errors_before": 54,
+   "errors_after_deterministic": 54,
+   "errors_after": 0,
+   "deprecation_warnings_before": 27,
+   "deterministic": [
+    {
+     "pass": "compiler-deprecation",
+     "candidates": 22,
+     "applied": 22,
+     "kept": true,
+     "errors_before": 54,
+     "errors_after": 54,
+     "errors_in_edited_files": {
+      "before": 20,
+      "after": 20
+     }
+    },
+    {
+     "pass": "rename-map",
+     "candidates": 0,
+     "applied": 0,
+     "kept": false,
+     "errors_before": 54,
+     "errors_after": 54
+    }
+   ],
+   "changes": [
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 41,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_one_right -> multiplicity_one_right (compiler deprecation notice)",
+     "before": "padicValNat_one_right",
+     "after": "multiplicity_one_right"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 50,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_factorial_mul -> multiplicity_factorial_mul (compiler deprecation notice)",
+     "before": "padicValNat_factorial_mul",
+     "after": "multiplicity_factorial_mul"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 103,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_one_right -> multiplicity_one_right (compiler deprecation notice)",
+     "before": "padicValNat_one_right",
+     "after": "multiplicity_one_right"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2008/N1.lean",
+     "line": 323,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Int.odd_coe_nat -> Int.odd_natCast (compiler deprecation notice)",
+     "before": "Int.odd_coe_nat",
+     "after": "Int.odd_natCast"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2012/N6.lean",
+     "line": 91,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.prod_pow_prime_padicValNat -> Nat.prod_pow_prime_multiplicity (compiler deprecation notice)",
+     "before": "Nat.prod_pow_prime_padicValNat",
+     "after": "Nat.prod_pow_prime_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2010/N2.lean",
+     "line": 246,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_le_nat_log -> multiplicity_le_nat_log (compiler deprecation notice)",
+     "before": "padicValNat_le_nat_log",
+     "after": "multiplicity_le_nat_log"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 28,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.pow_dvd_iff_le_padicValNat -> Nat.pow_dvd_iff_le_multiplicity (compiler deprecation notice)",
+     "before": "Nat.pow_dvd_iff_le_padicValNat",
+     "after": "Nat.pow_dvd_iff_le_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 32,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.pow_dvd_iff_le_padicValNat -> Nat.pow_dvd_iff_le_multiplicity (compiler deprecation notice)",
+     "before": "Nat.pow_dvd_iff_le_padicValNat",
+     "after": "Nat.pow_dvd_iff_le_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 32,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.pow_dvd_iff_le_padicValNat -> Nat.pow_dvd_iff_le_multiplicity (compiler deprecation notice)",
+     "before": "Nat.pow_dvd_iff_le_padicValNat",
+     "after": "Nat.pow_dvd_iff_le_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 38,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_one_left -> multiplicity_one_left (compiler deprecation notice)",
+     "before": "padicValNat_one_left",
+     "after": "multiplicity_one_left"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 41,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_one_left -> multiplicity_one_left (compiler deprecation notice)",
+     "before": "padicValNat_one_left",
+     "after": "multiplicity_one_left"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 44,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_zero_right -> multiplicity_zero_right (compiler deprecation notice)",
+     "before": "padicValNat_zero_right",
+     "after": "multiplicity_zero_right"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 47,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.pow_dvd_iff_le_padicValNat -> Nat.pow_dvd_iff_le_multiplicity (compiler deprecation notice)",
+     "before": "Nat.pow_dvd_iff_le_padicValNat",
+     "after": "Nat.pow_dvd_iff_le_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 49,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.pow_dvd_iff_le_padicValNat -> Nat.pow_dvd_iff_le_multiplicity (compiler deprecation notice)",
+     "before": "Nat.pow_dvd_iff_le_padicValNat",
+     "after": "Nat.pow_dvd_iff_le_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 57,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_zero_right -> multiplicity_zero_right (compiler deprecation notice)",
+     "before": "padicValNat_zero_right",
+     "after": "multiplicity_zero_right"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 67,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "pow_padicValNat_dvd -> pow_multiplicity_dvd (compiler deprecation notice)",
+     "before": "pow_padicValNat_dvd",
+     "after": "pow_multiplicity_dvd"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 68,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "pow_padicValNat_dvd -> pow_multiplicity_dvd (compiler deprecation notice)",
+     "before": "pow_padicValNat_dvd",
+     "after": "pow_multiplicity_dvd"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 74,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "Nat.pow_dvd_iff_le_padicValNat -> Nat.pow_dvd_iff_le_multiplicity (compiler deprecation notice)",
+     "before": "Nat.pow_dvd_iff_le_padicValNat",
+     "after": "Nat.pow_dvd_iff_le_multiplicity"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 82,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "padicValNat_factorial -> multiplicity_factorial (compiler deprecation notice)",
+     "before": "padicValNat_factorial",
+     "after": "multiplicity_factorial"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 98,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "sub_one_mul_padicValNat_factorial -> Nat.Prime.sub_one_mul_multiplicity_factorial (compiler deprecation notice)",
+     "before": "sub_one_mul_padicValNat_factorial",
+     "after": "Nat.Prime.sub_one_mul_multiplicity_factorial"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 107,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "sub_one_mul_padicValNat_factorial -> Nat.Prime.sub_one_mul_multiplicity_factorial (compiler deprecation notice)",
+     "before": "sub_one_mul_padicValNat_factorial",
+     "after": "Nat.Prime.sub_one_mul_multiplicity_factorial"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 145,
+     "label": "rename",
+     "by": "compiler-deprecation",
+     "reason": "sub_one_mul_padicValNat_factorial -> Nat.Prime.sub_one_mul_multiplicity_factorial (compiler deprecation notice)",
+     "before": "sub_one_mul_padicValNat_factorial",
+     "after": "Nat.Prime.sub_one_mul_multiplicity_factorial"
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2006/N7.lean",
+     "line": 80,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction n using Nat.strong_induction_on generalizing N r with | h n n_ih => ?_",
+     "after": "  induction n using Nat.strong_induction_on generalizing N r with | ind n n_ih => ?_",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2006/N3.lean",
+     "line": 87,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction n using Nat.strong_induction_on with | h n n_ih => ?_",
+     "after": "  induction n using Nat.strong_induction_on with | ind n n_ih => ?_",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2014/N3/N3.lean",
+     "line": 175,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction K using Nat.strong_induction_on generalizing C N with | h K K_ih => ?_",
+     "after": "  induction K using Nat.strong_induction_on generalizing C N with | ind K K_ih => ?_",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2006/A2.lean",
+     "line": 95,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction n using Nat.strong_induction_on with | h n n_ih => ?_",
+     "after": "  induction n using Nat.strong_induction_on with | ind n n_ih => ?_",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2009/N4.lean",
+     "line": 222,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction x using Nat.strong_induction_on generalizing y with | h x x_ih => ?_",
+     "after": "  induction x using Nat.strong_induction_on generalizing y with | ind x x_ih => ?_",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2012/A1.lean",
+     "line": 318,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  intro n; induction n using Nat.strong_induction_on with | h n n_ih => ?_",
+     "after": "  intro n; induction n using Nat.strong_induction_on with | ind n n_ih => ?_",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2010/A4/A4.lean",
+     "line": 125,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  intro k h; induction k using Nat.strong_induction_on with | h k k_ih =>",
+     "after": "  intro k h; induction k using Nat.strong_induction_on with | ind k k_ih =>",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2010/N2.lean",
+     "line": 246,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat_le_nat_log is now an alias of multiplicity_le_nat_log (stated for multiplicity); bridge with Nat.padicValNat_def",
+     "before": "        _ ≤ Nat.log 3 r := multiplicity_le_nat_log r",
+     "after": "        _ ≤ Nat.log 3 r := Nat.padicValNat_def ▸ multiplicity_le_nat_log r",
+     "iteration": 1
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2019/N3/N3.lean",
+     "line": 105,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction k using Nat.strong_induction_on with | h k h3 => ?_\n",
+     "after": "  induction k using Nat.strong_induction_on with | ind k h3 => ?_\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2024/A1.lean",
+     "line": 97,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  ---- Set up strong induction on `n`; assume `⌊mα⌋ = 0` for all `m < n`.\n  intro n; induction n using Nat.strong_induction_on with | h n n_ih => ?_\n  ---- The case `n = 0, 1` are obvious, so now write `n = k + 2`.\n",
+     "after": "  ---- Set up strong induction on `n`; assume `⌊mα⌋ = 0` for all `m < n`.\n  intro n; induction n using Nat.strong_induction_on with | ind n n_ih => ?_\n  ---- The case `n = 0, 1` are obvious, so now write `n = k + 2`.\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2024/A1.lean",
+     "line": 129,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  ---- Set up strong induction on `n`; assume `⌊(m + 1)α⌋ = -1` for all `m < n`.\n  intro n; induction n using Nat.strong_induction_on with | h n n_ih => ?_\n  ---- The case `n = 0` is obvious, so now write `n = k + 1`.\n",
+     "after": "  ---- Set up strong induction on `n`; assume `⌊(m + 1)α⌋ = -1` for all `m < n`.\n  intro n; induction n using Nat.strong_induction_on with | ind n n_ih => ?_\n  ---- The case `n = 0` is obvious, so now write `n = k + 1`.\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2024/C5.lean",
+     "line": 351,
+     "label": "rename",
+     "by": "agent",
+     "reason": "Nat.strong_induction_on's case is now named `ind` (was `h`)",
+     "before": "  induction N using Nat.strong_induction_on with | h N N_ih => ?_\n",
+     "after": "  induction N using Nat.strong_induction_on with | ind N N_ih => ?_\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Generalization/IMO2024N6/IMO2024N6.lean",
+     "line": 323,
+     "label": "signature",
+     "by": "agent",
+     "reason": "IsArtinianRing.isNilpotent_nilradical now takes the ring R explicitly",
+     "before": "  obtain ⟨n, hn⟩ : IsNilpotent (nilradical R) := IsArtinianRing.isNilpotent_nilradical\n",
+     "after": "  obtain ⟨n, hn⟩ : IsNilpotent (nilradical R) := IsArtinianRing.isNilpotent_nilradical R\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2009/N4.lean",
+     "line": 121,
+     "label": "reproof",
+     "by": "agent",
+     "reason": "by_contra! now pushes ¬Even to Odd; use Odd.add_one instead of rewriting ¬Even",
+     "before": "    rwa [← Nat.even_add_one, even_iff_two_dvd, ← Nat.even_add_one, even_iff_two_dvd] at h0\n",
+     "after": "    exact ⟨even_iff_two_dvd.mp h0.1.add_one, even_iff_two_dvd.mp h0.2.add_one⟩\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 41,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity; bridge with Nat.padicValNat_def",
+     "before": "    | zero => rw [Nat.lt_one_iff.mp hr, Nat.factorial_zero, multiplicity_one_right]; rfl\n",
+     "after": "    | zero => simp only [Nat.padicValNat_def]; rw [Nat.lt_one_iff.mp hr, Nat.factorial_zero, multiplicity_one_right]; rfl\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 49,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity; bridge with Nat.padicValNat_def",
+     "before": "  ---- Now do some rewritings and apply the induction hypothesis.\n  rw [← Nat.add_assoc, Nat.mul_comm q p, ← Nat.mul_add, multiplicity_factorial_mul]\n",
+     "after": "  ---- Now do some rewritings and apply the induction hypothesis.\n  simp only [Nat.padicValNat_def] at k_ih ⊢\n  rw [← Nat.add_assoc, Nat.mul_comm q p, ← Nat.mul_add, multiplicity_factorial_mul]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 52,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity; bridge with Nat.padicValNat_def",
+     "before": "  iterate 2 rw [padicValNat_factorial_mul_add _ hs, padicValNat_factorial_mul]\n",
+     "after": "  iterate 2 rw [multiplicity_factorial_mul_add _ hs, multiplicity_factorial_mul]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2007/N7.lean",
+     "line": 104,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity; bridge with Nat.padicValNat_def",
+     "before": "    | empty => exact multiplicity_one_right _\n",
+     "after": "    | empty => exact Nat.padicValNat_def.trans multiplicity_one_right\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 28,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  (Nat.pow_dvd_iff_le_multiplicity ha.ne.symm hb.ne.symm).symm\n",
+     "after": "  Nat.padicValNat_def ▸ (Nat.pow_dvd_iff_le_multiplicity ha.ne.symm hb.ne.symm).symm\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 32,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  rw [Nat.pow_dvd_iff_le_multiplicity ha hb, Nat.pow_dvd_iff_le_multiplicity ha hb,\n",
+     "after": "  rw [Nat.padicValNat_def, Nat.pow_dvd_iff_le_multiplicity ha hb, Nat.pow_dvd_iff_le_multiplicity ha hb,\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 38,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  · rw [Nat.pow_zero, multiplicity_one_left, Nat.div_zero]\n",
+     "after": "  · rw [Nat.pow_zero, Nat.padicValNat_def, multiplicity_one_left, Nat.div_zero]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 41,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  · rw [Nat.one_pow, multiplicity_one_left, Nat.zero_div]\n",
+     "after": "  · rw [Nat.one_pow, Nat.padicValNat_def, multiplicity_one_left, Nat.zero_div]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 44,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  · rw [multiplicity_zero_right, padicValNat_zero_right, Nat.zero_div]\n",
+     "after": "  · rw [Nat.padicValNat_def, multiplicity_zero_right, Nat.padicValNat_def, multiplicity_zero_right,\n      Nat.zero_div]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 48,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  · rw [← Nat.pow_mul, Nat.pow_dvd_iff_le_multiplicity ha hb]\n",
+     "after": "  · rw [← Nat.pow_mul, Nat.pow_dvd_iff_le_multiplicity ha hb, Nat.padicValNat_def]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 50,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  · rw [← Nat.pow_mul, Nat.pow_dvd_iff_le_multiplicity ha hb, Nat.not_le,\n",
+     "after": "  · rw [← Nat.pow_mul, Nat.padicValNat_def, Nat.pow_dvd_iff_le_multiplicity ha hb, Nat.not_le,\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 58,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  · simp only [multiplicity_zero_right]; rfl\n",
+     "after": "  · simp [Nat.padicValNat_def]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 68,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "    exacts [Nat.pow_dvd_of_le_of_pow_dvd (min_le_left _ _) pow_multiplicity_dvd,\n      Nat.pow_dvd_of_le_of_pow_dvd (min_le_right _ _) pow_multiplicity_dvd]\n",
+     "after": "    exacts [Nat.pow_dvd_of_le_of_pow_dvd (min_le_left _ _) (Nat.padicValNat_def ▸ pow_multiplicity_dvd _ _),\n      Nat.pow_dvd_of_le_of_pow_dvd (min_le_right _ _) (Nat.padicValNat_def ▸ pow_multiplicity_dvd _ _)]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 76,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "    exact h0.ne rfl\n",
+     "after": "    exact h0.ne Nat.padicValNat_def\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 83,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  rw [multiplicity_factorial hp, padicValNat_factorial hq]\n",
+     "after": "  rw [Nat.padicValNat_def, Nat.padicValNat_def, multiplicity_factorial hp, multiplicity_factorial hq]\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 99,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  rw [padicValNat_9_eq, ← Nat.Prime.sub_one_mul_multiplicity_factorial,\n",
+     "after": "  rw [padicValNat_9_eq, Nat.padicValNat_def, ← Nat.prime_three.sub_one_mul_multiplicity_factorial,\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 108,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  rw [padicValNat_10_factorial_eq', ← Nat.Prime.sub_one_mul_multiplicity_factorial,\n",
+     "after": "  rw [padicValNat_10_factorial_eq', Nat.padicValNat_def,\n    ← Nat.prime_five.sub_one_mul_multiplicity_factorial,\n",
+     "iteration": 2
+    },
+    {
+     "file": "IMOSLLean4/Main/IMO2023/N3/N3.lean",
+     "line": 147,
+     "label": "signature",
+     "by": "agent",
+     "reason": "padicValNat lemmas are now stated for multiplicity (bridge Nat.padicValNat_def); sub_one_mul_multiplicity_factorial takes hp : p.Prime explicitly",
+     "before": "  refine Nat.div_lt_div_of_lt_of_dvd ⟨_, (Nat.Prime.sub_one_mul_multiplicity_factorial _).symm⟩ ?_\n",
+     "after": "  refine Nat.div_lt_div_of_lt_of_dvd ⟨_, Nat.prime_five.sub_one_mul_multiplicity_factorial.symm⟩ ?_\n",
+     "iteration": 2
+    }
+   ],
+   "unresolved": [],
+   "iterations": 2,
+   "model_calls": 2,
+   "tokens": {
+    "input": 10071,
+    "output": 3343,
+    "measured": false
+   },
+   "wall_clock_s": 1030.2,
+   "agent_wait_s": 612.1,
+   "builds": 4,
+   "build_s": 775.7,
+   "cache_s": 44.3,
+   "commit": "9241fba5b898701c602d29dc2b8785d64d167069",
+   "attempt_branch": null,
+   "notes": [],
+   "errors_fixed_without_model": 0
+  }
+ ],
+ "agent": {
+  "provider": "handoff",
+  "model": null
+ },
+ "finished_at": "2026-12-05T17:53:38.416Z",
+ "reached": "v4.36.0",
+ "green": true,
+ "totals": {
+  "tags_attempted": 1,
+  "tags_green": 1,
+  "errors_before": 54,
+  "errors_fixed_without_model": 0,
+  "changes": 54,
+  "changes_by_label": {
+   "rename": 33,
+   "signature": 20,
+   "reproof": 1
+  },
+  "changes_by_source": {
+   "compiler-deprecation": 22,
+   "agent": 32
+  },
+  "unresolved": 0,
+  "model_calls": 2,
+  "iterations": 2,
+  "tokens_input": 10071,
+  "tokens_output": 3343,
+  "tokens_measured": false,
+  "wall_clock_s": 1030.2,
+  "agent_wait_s": 612.1
+ }
+}

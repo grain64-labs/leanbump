@@ -1,0 +1,113 @@
+name: Leanbump Mathlib bump
+description: Move a Lean 4 project to a newer Mathlib release and open a pull request where lake build passes, every change labelled.
+author: Grain64
+branding:
+  icon: arrow-up-circle
+  color: blue
+
+inputs:
+  to:
+    description: Target Mathlib release tag (v4.N.0). Empty means the newest release.
+    required: false
+    default: ""
+  anthropic-api-key:
+    description: Anthropic API key (pass a secret). Without any key, only the fixes that need no model are made.
+    required: false
+    default: ""
+  openrouter-api-key:
+    description: OpenRouter API key (pass a secret), used when no Anthropic key is given.
+    required: false
+    default: ""
+  model:
+    description: Model id for the repair agent. Empty means the leanbump default.
+    required: false
+    default: ""
+  max-iters:
+    description: Model calls per Mathlib release.
+    required: false
+    default: "8"
+  build-timeout:
+    description: Seconds before a single lake build is stopped (0 means no limit).
+    required: false
+    default: "0"
+  upload:
+    description: Upload the report to leanbump.grain64.com and link its run page from the PR. "auto" uploads for public repositories only; "true" always; "false" keeps the report inside GitHub.
+    required: false
+    default: "auto"
+  base:
+    description: Branch the pull request targets. Empty means the branch the workflow checked out.
+    required: false
+    default: ""
+  working-directory:
+    description: The Lean project inside the repository.
+    required: false
+    default: "."
+  github-token:
+    description: Token used to push the branch and open the pull request.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  url:
+    description: The pull request (or, when nothing went green, the issue) leanbump opened or updated.
+    value: ${{ steps.pr.outputs.url }}
+  kind:
+    description: '"pull" or "issue".'
+    value: ${{ steps.pr.outputs.kind }}
+  run-page:
+    description: The shareable run page, when the report was uploaded.
+    value: ${{ steps.pr.outputs.run-page }}
+  green:
+    description: '"true" when lake build passes at the target.'
+    value: ${{ steps.pr.outputs.green }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install elan (Lean toolchain manager)
+      shell: bash
+      run: |
+        if ! command -v elan >/dev/null 2>&1 && [ ! -x "$HOME/.elan/bin/elan" ]; then
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+        fi
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+    - name: Set a commit identity if none is set
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        git config user.name >/dev/null || git config user.name "leanbump[bot]"
+        git config user.email >/dev/null || git config user.email "leanbump-bot@users.noreply.github.com"
+    - name: Bump and repair (one commit per green Mathlib release)
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
+        LB_TO: ${{ inputs.to }}
+        LB_MODEL: ${{ inputs.model }}
+        LB_MAX_ITERS: ${{ inputs.max-iters }}
+        LB_BUILD_TIMEOUT: ${{ inputs.build-timeout }}
+      run: |
+        args=(run --max-iters "$LB_MAX_ITERS" --build-timeout "$LB_BUILD_TIMEOUT")
+        [ -n "$LB_TO" ] && args+=(--to "$LB_TO")
+        [ -n "$LB_MODEL" ] && args+=(--model "$LB_MODEL")
+        [ -z "$ANTHROPIC_API_KEY" ] && unset ANTHROPIC_API_KEY
+        [ -z "$OPENROUTER_API_KEY" ] && unset OPENROUTER_API_KEY
+        if [ -z "${ANTHROPIC_API_KEY:-}${OPENROUTER_API_KEY:-}" ]; then args+=(--no-agent); fi
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/leanbump.mjs" "${args[@]}"
+        code=$?
+        set -e
+        # 0 green, 1 stopped earlier (the report says where); anything else is a real failure
+        if [ "$code" -gt 1 ]; then exit "$code"; fi
+    - name: Open or update the pull request
+      id: pr
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        LEANBUMP_GITHUB_TOKEN: ${{ inputs.github-token }}
+        LEANBUMP_UPLOAD: ${{ inputs.upload }}
+        LEANBUMP_REPO_PRIVATE: ${{ github.event.repository.private }}
+        LEANBUMP_BASE: ${{ inputs.base }}
+      run: node "$GITHUB_ACTION_PATH/action/pr.mjs"
