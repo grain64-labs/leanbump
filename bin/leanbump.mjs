@@ -16,13 +16,17 @@ run options:
   --agent handoff   write each model request to .leanbump/ and stop; reply in a file, then --resume
   --model NAME      model id (default claude-sonnet-5-5 with ANTHROPIC_API_KEY, anthropic/claude-sonnet-5.5 with OPENROUTER_API_KEY)
   --max-iters N     model calls per release (default 8)
+  --max-releases N  stop after N releases this run (green commits are kept; run again to continue)
+  --time-budget MIN stop before the next release when it would likely overrun MIN minutes (default: no limit)
   --build-timeout S stop a single \`lake build\` after S seconds
+  --pause-on-build-timeout  a build cut by --build-timeout pauses the run (exit 4) instead of failing the release;
+                    \`leanbump run --resume\` continues it with the modules already compiled
   --map FILE        rename-map slice saved from https://leanbump.grain64.com/api/rename-map (works offline)
   --allow-dirty     run on a tree with uncommitted changes (they end up in the first commit)
 
 The model sees compiler errors and the lines around them, never more than the files it asks to read.
 Model keys: ANTHROPIC_API_KEY or OPENROUTER_API_KEY, or LEANBUMP_AGENT_CMD (a command reading the request JSON on stdin).
-Exit code 0 when the target is green, 1 when it stopped earlier (the tree is then green at the last good release), 3 on handoff.`;
+Exit code 0 when the target is green, 1 when it stopped earlier (the tree is then green at the last good release), 3 on handoff, 4 when paused on a build timeout.`;
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -41,9 +45,12 @@ if (cmd === "scan") {
     else if (a === "--agent") o.agent = argv[++i];
     else if (a === "--model") o.model = argv[++i];
     else if (a === "--max-iters") o.maxIters = +argv[++i];
+    else if (a === "--max-releases") o.maxReleases = +argv[++i];
+    else if (a === "--time-budget") o.timeBudget = +argv[++i];
     else if (a === "--build-timeout") o.buildTimeout = +argv[++i];
     else if (a === "--map") o.map = resolve(argv[++i]);
     else if (a === "--host") o.host = argv[++i];
+    else if (a === "--pause-on-build-timeout") o.pauseOnTimeout = true;
     else if (a === "--skip-cache") o.skipCache = true;
     else if (a === "--allow-dirty") o.allowDirty = true;
     else if (a === "--resume") o.resume = true;

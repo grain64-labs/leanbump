@@ -12,21 +12,22 @@ export function sh(cmd, args, { cwd, timeoutSec = 0, env } = {}) {
     const t0 = Date.now();
     const p = spawn(cmd, args, { cwd, env: env || process.env, detached: true });
     let out = "";
-    let timer = null;
+    let timer = null, timedOut = false;
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (out += d));
     if (timeoutSec > 0)
       timer = setTimeout(() => {
+        timedOut = true;
         out += `\nleanbump: ${cmd} ${args.join(" ")} stopped after ${timeoutSec}s\n`;
         try { process.kill(-p.pid, "SIGKILL"); } catch {}
       }, timeoutSec * 1000);
     p.on("error", (e) => { if (timer) clearTimeout(timer); resolve({ code: 127, out: out + String(e), secs: (Date.now() - t0) / 1000 }); });
-    p.on("close", (code) => { if (timer) clearTimeout(timer); resolve({ code: code ?? 1, out, secs: (Date.now() - t0) / 1000 }); });
+    p.on("close", (code) => { if (timer) clearTimeout(timer); resolve({ code: code ?? 1, out, secs: (Date.now() - t0) / 1000, timedOut }); });
   });
 }
 
 export async function git(cwd, ...args) {
-  const r = await sh("git", ["-c", "user.name=leanbump", "-c", "user.email=leanbump@users.noreply.github.com", ...args], { cwd });
+  const r = await sh("git", ["-c", "user.name=leanbump", "-c", "user.email=leanbump@grain64.com", ...args], { cwd });
   return r;
 }
 

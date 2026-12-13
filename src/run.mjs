@@ -30,22 +30,45 @@ export async function run(opt) {
   const provider = pickProvider({ agent: st.opt.agent, model: st.opt.model });
   st.report.agent = provider ? { provider: provider.name, model: provider.model || null } : { provider: "none" };
 
+  const runStart = Date.now();
+  let doneThisRun = 0, longest = 0;
   while (st.cursor < st.tags.length) {
     const tag = st.tags[st.cursor];
+    if (!st.current) {
+      const why = stopReason(st.opt, doneThisRun, (Date.now() - runStart) / 1000, longest);
+      if (why) { st.report.stopped = { reason: why, next: tag }; log(`stopping before ${tag}: ${why}`); break; }
+    }
     const prev = st.cursor === 0 ? st.report.from : st.tags[st.cursor - 1];
     if (!st.current) st.current = newRecord(tag, prev);
     const rec = st.current;
     const t0 = Date.now();
-    const out = await runTag(dir, st, rec, provider, save);
+    let out;
+    try { out = await runTag(dir, st, rec, provider, save); } catch (e) {
+      if (!e.buildPaused) throw e;
+      rec.wall_clock_s = round(rec.wall_clock_s + (Date.now() - t0) / 1000);
+      save();
+      log(`[${tag}] ${e.message}; paused (compiled modules are kept). Run \`leanbump run --resume\` to continue the build.`);
+      return 4;
+    }
     rec.wall_clock_s = round(rec.wall_clock_s + (Date.now() - t0) / 1000);
     if (out === "handoff") { save(); return 3; }
     st.report.tags.push(finishRecord(rec));
     st.current = null;
+    doneThisRun++; longest = Math.max(longest, (Date.now() - t0) / 1000);
     if (rec.status === "failed") break;
     st.cursor++;
     save();
   }
   return finish(dir, st, statePath);
+}
+
+/** Why to stop before the next release, or null. A time budget stops when the longest release so far would overrun it,
+ * so a project many releases behind arrives over several runs instead of being cancelled with nothing pushed. */
+export function stopReason(opt, done, elapsedS, longestS) {
+  if (opt.maxReleases && done >= opt.maxReleases) return `release cap reached (${opt.maxReleases} per run)`;
+  if (opt.timeBudget && done > 0 && elapsedS + longestS > opt.timeBudget * 60)
+    return `time budget: ${Math.round(elapsedS / 60)} of ${opt.timeBudget} min used, and the longest release took ${Math.round(longestS / 60)} min`;
+  return null;
 }
 
 async function start(opt) {
@@ -68,7 +91,7 @@ async function start(opt) {
   const head = (await git(dir, "rev-parse", "HEAD")).out.trim();
   const branch = (await git(dir, "rev-parse", "--abbrev-ref", "HEAD")).out.trim();
   return {
-    opt: { agent: opt.agent, model: opt.model, maxIters: opt.maxIters, buildTimeout: opt.buildTimeout, mapFile: opt.map, host: opt.host, skipCache: opt.skipCache },
+    opt: { maxReleases: opt.maxReleases || 0, timeBudget: opt.timeBudget || 0, agent: opt.agent, model: opt.model, maxIters: opt.maxIters, buildTimeout: opt.buildTimeout, pauseOnTimeout: !!opt.pauseOnTimeout, mapFile: opt.map, host: opt.host, skipCache: opt.skipCache },
     tags, cursor: 0, current: null,
     report: { tool: `leanbump ${VERSION}`, project: dir, branch, start_commit: head, from, target, started_at: new Date().toISOString(), tags: [] },
   };
@@ -85,7 +108,7 @@ function newRecord(tag, prev) {
   return {
     tag, from: prev, phase: "bump", status: null, toolchain: null, errors_before: null, errors_after_deterministic: null, errors_after: null,
     deprecation_warnings_before: null, deterministic: [], changes: [], unresolved: [], iterations: 0, model_calls: 0,
-    tokens: { input: 0, output: 0, measured: true }, wall_clock_s: 0, agent_wait_s: 0, builds: 0, build_s: 0, cache_s: 0, commit: null, attempt_branch: null, notes: [],
+    tokens: { input: 0, output: 0, measured: true }, wall_clock_s: 0, agent_wait_s: 0, builds: 0, build_s: 0, update_s: 0, cache_s: 0, commit: null, attempt_branch: null, notes: [],
   };
 }
 
@@ -94,6 +117,9 @@ const round = (x) => Math.round(x * 10) / 10;
 async function build(dir, st, rec) {
   const r = await sh("lake", ["build"], { cwd: dir, timeoutSec: st.opt.buildTimeout || 0 });
   rec.builds++; rec.build_s = round(rec.build_s + r.secs);
+  // --pause-on-build-timeout: a build cut by --build-timeout pauses the run instead of failing the release; lake keeps
+  // the modules it compiled, so `leanbump run --resume` continues the same build (long builds split into short calls)
+  if (r.timedOut && st.opt.pauseOnTimeout) throw Object.assign(new Error(`lake build stopped after ${st.opt.buildTimeout}s`), { buildPaused: true });
   try { writeFileSync(join(dir, STATE_DIR, `build-${rec.tag}-${rec.builds}.log`), r.out); } catch {}
   const p = parseBuild(r.out);
   return { code: r.code, ...p, out: r.out };
@@ -106,8 +132,13 @@ async function runTag(dir, st, rec, provider, save) {
     rec.toolchain = await toolchainAt(tag);
     writeFileSync(join(dir, "lean-toolchain"), rec.toolchain + "\n");
     bumpLakefile(dir, tag);
-    let u = await sh("lake", ["update", "mathlib"], { cwd: dir });
-    if (u.code) u = await sh("lake", ["update"], { cwd: dir });
+    // Mathlib's post-update hook runs `lake exe cache get` itself; leanbump runs it once, below, after the
+    // toolchain is matched to Mathlib's, so the hook is switched off here (it doubled the fetch).
+    const env = { ...process.env, MATHLIB_NO_CACHE_ON_UPDATE: "1" };
+    let u = await sh("lake", ["update", "mathlib"], { cwd: dir, env });
+    if (u.code) { const u2 = await sh("lake", ["update"], { cwd: dir, env }); u2.secs += u.secs; u = u2; }
+    rec.update_s = round(u.secs);
+    log(`[${tag}] lake update ${Math.round(u.secs)}s`);
     if (u.code) {
       const others = otherRequires(dir);
       if (/mismatch|incompatible|different revision/i.test(u.out) && others.length)
@@ -400,7 +431,7 @@ function finish(dir, st, statePath) {
   writeFileSync(join(dir, "leanbump-report.md"), renderMarkdown(rep));
   writeFileSync(statePath, JSON.stringify({ ...st, done: true }, null, 1));
   log(`without a model: ${rep.totals.errors_fixed_without_model} error(s) fixed, ${rep.totals.rewrites_without_model} deprecated name(s) rewritten; with the model: ${rep.totals.changes - rep.totals.rewrites_without_model} edit(s), ${rep.totals.model_calls} call(s), ${rep.totals.tokens_input}/${rep.totals.tokens_output} tokens in/out.`);
-  log(`${rep.green ? "green at " + rep.target : `stopped: green at ${rep.reached}, ${rep.target} not reached`}. Report: leanbump-report.md`);
+  log(`${rep.green ? "green at " + rep.target : `stopped: green at ${rep.reached}, ${rep.target} not reached${rep.stopped ? ` (${rep.stopped.reason}; run again to continue from ${rep.stopped.next})` : ""}`}. Report: leanbump-report.md`);
   return rep.green ? 0 : 1;
 }
 

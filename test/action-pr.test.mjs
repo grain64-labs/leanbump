@@ -61,6 +61,10 @@ test("green body: marker, labelled groups, footer with run page and workflow run
   assert.match(b, /\[Run page\]\(https:\/\/leanbump\.grain64\.com\/run\/abc123\)/);
   assert.match(b, /\[workflow run\]\(https:\/\/github\.com\/o\/r\/actions\/runs\/9\)/);
   assert.doesNotMatch(b, /Left to do/);
+  // Critique M2.2 defect 3: count what was done, plain "by" words, real plurals
+  assert.match(b, /changes without a model: \d+ · (changes by the model: \d+ · )?errors at the new pin: \d+ · errors left: 0/);
+  assert.match(b, /\| Mathlib release \| errors at the new pin \| changes without a model \| errors left \| commit \|/);
+  assert.doesNotMatch(b, /\(s\)|compiler-deprecation \||rename-map \||fixed without a model/);
 });
 
 test("partial body states what is left, with goal states", () => {

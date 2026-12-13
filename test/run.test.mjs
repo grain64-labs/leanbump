@@ -77,8 +77,9 @@ test("report renders a failed tag with its unresolved goal", () => {
       changes: [{ file: "A.lean", line: 3, label: "rename", by: "rename-map", reason: "a -> b" }], unresolved: [{ file: "A.lean", line: 9, col: 2, kind: "proof-failed", message: "unsolved goals", goal: "⊢ 1 = 1" }] }],
   };
   const md = renderMarkdown(rep);
-  assert.match(md, /Fixed without a model \(compiler deprecations \+ rename map\): \*\*1\*\*/);
-  assert.match(md, /\*\*1\*\*; 1 deprecated name\(s\) rewritten ahead of their removal/);
+  assert.match(md, /changes without a model: 1 · errors at the new pin: 2 · errors left: 1/);
+  assert.match(md, /\| rename map \|/);
+  assert.doesNotMatch(md, /\(s\)/);
   assert.match(md, /⊢ 1 = 1/);
   assert.match(md, /green at \*\*v4.35.0\*\*/);
 });

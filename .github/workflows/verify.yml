@@ -1,0 +1,76 @@
+# leanbump checks itself on GitHub's own runner at every push: the unit tests, then the action (uses: ./) bumping a
+# one-file Lean project from Mathlib v4.35.0 to v4.36.0 with no model key and dry-run: true, so it needs no secret
+# and no write permission. The report and the pull request body it would have opened are kept as an artifact.
+# What this does not cover: pushing the branch and opening the pull request, which need contents: write and
+# pull-requests: write in your own workflow (see the README).
+name: verify
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Copy the fixture project into a git repository of its own
+        id: fixture
+        run: |
+          dir="$RUNNER_TEMP/bump-fixture"
+          cp -R test/fixtures/lean-project "$dir"
+          cd "$dir"
+          git init -q -b main
+          git add -A
+          git -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m "Fixture pinned to Mathlib v4.35.0"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - name: Run the action (no model key, dry run)
+        id: bump
+        uses: ./
+        with:
+          to: v4.36.0
+          dry-run: "true"
+          working-directory: ${{ steps.fixture.outputs.dir }}
+
+      - name: Check the result
+        env:
+          GREEN: ${{ steps.bump.outputs.green }}
+          BODY: ${{ steps.bump.outputs.pr-body }}
+          DIR: ${{ steps.fixture.outputs.dir }}
+        run: |
+          set -x
+          test "$GREEN" = "true"
+          grep -q "lake build. passes at Mathlib v4.36.0" "$BODY"
+          grep -q "Int.bit_coe_nat -> Int.bit_natCast" "$BODY"
+          grep -q "Int.bit_natCast b n" "$DIR/BumpFixture.lean"
+          test "$(git -C "$DIR" rev-list --count HEAD)" = "2"
+          git -C "$DIR" log --format='%h %s' -2
+
+      - name: Collect the report and the pull request body
+        if: always()
+        env:
+          DIR: ${{ steps.fixture.outputs.dir }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/leanbump-verify"
+          cp "$DIR/leanbump-report.json" "$DIR/.leanbump/pr-body.md" "$RUNNER_TEMP/leanbump-verify/" || true
+          git -C "$DIR" diff HEAD~1 > "$RUNNER_TEMP/leanbump-verify/bump.diff" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leanbump-verify
+          path: ${{ runner.temp }}/leanbump-verify/
+          if-no-files-found: error

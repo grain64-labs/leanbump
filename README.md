@@ -50,7 +50,9 @@ jobs:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}   # optional
 ```
 
-and tick **Allow GitHub Actions to create and approve pull requests** in Settings → Actions → General. Green at the target: a pull request with one commit per release and every change labelled. Part of the way: the releases that build, plus each error left at the next one with its goal state. None: an issue with that list. Inputs, outputs and what is uploaded: [leanbump.grain64.com/docs/ci/](https://leanbump.grain64.com/docs/ci/).
+and tick **Allow GitHub Actions to create and approve pull requests** in Settings → Actions → General. Green at the target: a pull request with one commit per release and every change labelled. Part of the way: the releases that build, plus each error left at the next one with its goal state. None: an issue with that list. Many releases behind: each run stops at its `time-budget` (240 minutes) with the releases that build, and the next run continues the same branch and pull request. Inputs, outputs and what is uploaded: [leanbump.grain64.com/docs/ci/](https://leanbump.grain64.com/docs/ci/).
+
+**Try it without write access.** With `dry-run: "true"` the action bumps and repairs as usual, but pushes nothing, uploads nothing and opens nothing. The pull request body goes to the job summary and to a file whose path is the `pr-body` output, so the job needs only `permissions: contents: read` and no secret. This repository runs exactly that at every push ([.github/workflows/verify.yml](.github/workflows/verify.yml)): on GitHub's own runner, the action moves a one-file project from Mathlib v4.35.0 to v4.36.0 with no model key, and keeps the report and the pull request body as an artifact. That check does not cover pushing the branch or opening the pull request. Those need the `contents: write` and `pull-requests: write` permissions above, in your own repository.
 
 ## What it does, per Mathlib release from your pin to the target
 
@@ -105,6 +107,8 @@ leanbump scan [dir] [--to v4.N.0] [--json] list renamed or removed names only (n
 --agent handoff   write each model request to .leanbump/ and stop; reply in a file, then --resume
 --model NAME      default claude-sonnet-5-5 (Anthropic) or anthropic/claude-sonnet-5.5 (OpenRouter)
 --max-iters N     model calls per release (default 8)
+--max-releases N  stop after N releases this run; run again to continue
+--time-budget MIN stop before a release that would likely overrun MIN minutes
 --build-timeout S stop a single `lake build` after S seconds
 --map FILE        a saved rename-map slice (works offline)
 --allow-dirty     run on a tree with uncommitted changes

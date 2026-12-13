@@ -3,15 +3,16 @@
 // push the branch, upload the report (unless upload: false) and open the pull request, or update the one already open.
 // With nothing to propose (no release went green) it opens or updates an issue with the same report instead.
 // Pure parts (branch name, title, body) are exported for the tests; the GitHub calls take an injectable base URL.
-import { readFileSync, existsSync, appendFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, existsSync, appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { plural, byText, modelText, summaryLine } from "../src/words.mjs";
 
 export const BODY_CAP = 65000; // GitHub refuses bodies over 65 536 characters
 export const MARKER = (target) => `<!-- leanbump:bump-${target} -->`;
 const LABELS = [
-  ["rename", "Renames", "a name Mathlib renamed or deprecated, rewritten to the new name"],
+  ["rename", "Renames", "a name Lean or Mathlib renamed or deprecated, rewritten to the new name"],
   ["signature", "Signature changes", "the lemma still exists but its statement or arguments changed; the call site was adapted"],
   ["reproof", "Reproofs", "the statement is unchanged but the old proof no longer goes through; it was proved again"],
 ];
@@ -37,13 +38,17 @@ export function shouldUpload(setting, isPrivate) {
   return String(isPrivate).trim().toLowerCase() === "false";
 }
 
+/** Where the pull request starts: an earlier run's start when this run continued its branch (action/continue.mjs). */
+export const firstFrom = (rep) => rep.first_from || rep.from;
+
 export function prTitle(rep) {
-  if (rep.green) return `Bump Mathlib ${rep.from} → ${rep.target} (leanbump, lake build passes)`;
-  return `Bump Mathlib ${rep.from} → ${rep.reached} (leanbump; ${rep.target} has ${unresolvedCount(rep)} error(s) left)`;
+  if (rep.green) return `Bump Mathlib ${firstFrom(rep)} → ${rep.target} (leanbump, lake build passes)`;
+  if (rep.stopped) return `Bump Mathlib ${firstFrom(rep)} → ${rep.reached} of ${rep.target} (leanbump, lake build passes; the next run continues)`;
+  return `Bump Mathlib ${firstFrom(rep)} → ${rep.reached} (leanbump; ${rep.target} has ${plural(unresolvedCount(rep), "error")} left)`;
 }
 
 export function issueTitle(rep) {
-  return `Mathlib ${rep.target}: ${unresolvedCount(rep)} error(s) leanbump could not fix`;
+  return `Mathlib ${rep.target}: ${plural(unresolvedCount(rep), "error")} leanbump could not fix`;
 }
 
 function unresolvedCount(rep) {
@@ -66,18 +71,22 @@ function renderBody(rep, ctx) {
   const failed = rep.tags.find((t) => !t.status.startsWith("green"));
   const noModel = !rep.agent || rep.agent.provider === "none" || rep.agent.provider == null;
   const L = [MARKER(rep.target), ""];
+  const from0 = firstFrom(rep), nCommits = ctx.commitCount || greens.length;
   if (rep.green) {
-    L.push(`**\`lake build\` passes at Mathlib ${rep.target}.** This moves the project from ${rep.from} to ${rep.target} in ${greens.length} commit(s), one per Mathlib release; each commit builds on its own.`);
-  } else if (greens.length) {
-    L.push(`**\`lake build\` passes at Mathlib ${rep.reached}, not yet at ${rep.target}.** This moves the project from ${rep.from} to ${rep.reached} in ${greens.length} green commit(s). At ${failed.tag}, ${failed.errors_after ?? failed.unresolved.length} error(s) are left; each is listed below with its goal state.`);
+    L.push(`**\`lake build\` passes at Mathlib ${rep.target}.** This moves the project from ${from0} to ${rep.target} in ${nCommits === 1 ? "one commit" : `${nCommits} commits, one per Mathlib release; each commit builds on its own`}.`);
+  } else if (rep.stopped) {
+    L.push(`**\`lake build\` passes at Mathlib ${rep.reached}, on the way to ${rep.target}.** This moves the project from ${from0} to ${rep.reached} in ${nCommits === 1 ? "one commit" : `${nCommits} commits, one per Mathlib release; each commit builds on its own`}. This run stopped before ${rep.stopped.next} (${rep.stopped.reason}). The next run of this workflow continues from this branch and updates this pull request; you can also merge it now.`);
+  } else if (greens.length || nCommits) {
+    L.push(`**\`lake build\` passes at Mathlib ${rep.reached}, not yet at ${rep.target}.** This moves the project from ${from0} to ${rep.reached} in ${plural(nCommits, "green commit")}. At ${failed.tag}, ${plural(failed.errors_after ?? failed.unresolved.length, "error")} ${(failed.errors_after ?? failed.unresolved.length) === 1 ? "is" : "are"} left; each is listed below with its goal state.`);
   } else {
-    L.push(`**Leanbump could not make Mathlib ${failed ? failed.tag : rep.target} build.** No release went green, so there is no commit to propose. ${failed ? `${failed.errors_after ?? failed.unresolved.length} error(s) are left out of ${failed.errors_before}` : ""}; each is listed below with its goal state.`);
+    L.push(`**Leanbump could not make Mathlib ${failed ? failed.tag : rep.target} build.** No release went green, so there is no commit to propose. ${failed ? `${failed.errors_after ?? failed.unresolved.length} of ${plural(failed.errors_before, "error")} left` : ""}; each is listed below with its goal state.`);
   }
-  L.push("");
-  L.push(`| Mathlib release | errors at the new pin | fixed without a model | left | commit |`);
+  if (from0 !== rep.from) L.push("", `Earlier runs committed ${from0} → ${rep.from} on this branch; this run continued from ${rep.from}, and the table below is this run's.`);
+  L.push("", summaryLine(rep), "");
+  L.push(`| Mathlib release | errors at the new pin | changes without a model | errors left | commit |`);
   L.push(`|---|---|---|---|---|`);
   for (const t of rep.tags) {
-    L.push(`| ${t.tag} | ${t.errors_before ?? "-"} | ${t.errors_fixed_without_model ?? 0} | ${t.errors_after ?? "-"} | ${t.commit ? "`" + t.commit.slice(0, 10) + "`" : t.status.startsWith("green") ? "-" : "not committed"} |`);
+    L.push(`| ${t.tag} | ${t.errors_before ?? "-"} | ${(t.changes || []).filter((c) => c.by !== "agent").length} | ${t.errors_after ?? "-"} | ${t.commit ? "`" + t.commit.slice(0, 10) + "`" : t.status.startsWith("green") ? "-" : "not committed"} |`);
   }
   L.push("");
   const changes = rep.tags.flatMap((t) => (t.commit ? t.changes.map((c) => ({ ...c, tag: t.tag })) : []));
@@ -88,7 +97,7 @@ function renderBody(rep, ctx) {
       if (!cs.length) continue;
       L.push(`#### ${head} (${cs.length})`, "", `_${explain}._`, "");
       L.push(`| file:line | release | by | why |`, `|---|---|---|---|`);
-      for (const c of cs.slice(0, ctx.maxRows)) L.push(`| \`${esc(c.file)}:${c.line}\` | ${c.tag} | ${c.by === "agent" ? "model" : esc(c.by)} | ${esc(c.reason).slice(0, 300)} |`);
+      for (const c of cs.slice(0, ctx.maxRows)) L.push(`| \`${esc(c.file)}:${c.line}\` | ${c.tag} | ${esc(byText(c.by))} | ${esc(c.reason).slice(0, 300)} |`);
       if (cs.length > ctx.maxRows) L.push(`| … | | | ${cs.length - ctx.maxRows} more${ctx.runUrl ? ` on the [run page](${ctx.runUrl})` : " in leanbump-report.json"} |`);
       L.push("");
     }
@@ -117,7 +126,8 @@ function renderBody(rep, ctx) {
   const bits = [];
   if (ctx.runUrl) bits.push(`[Run page](${ctx.runUrl})`);
   if (ctx.workflowUrl) bits.push(`[workflow run](${ctx.workflowUrl})`);
-  bits.push(`${T.model_calls} model call(s), ${T.tokens_input}/${T.tokens_output} tokens in/out, ${fmtS(T.wall_clock_s)} of leanbump work`);
+  if (!noModel) bits.push(modelText(rep.agent, T.model_calls), `${T.tokens_input}/${T.tokens_output} tokens in/out`);
+  bits.push(`${fmtS(T.wall_clock_s)} of leanbump work`);
   L.push(bits.join(" · "), "");
   L.push(ctx.hasCommits === false
     ? `Opened by the [leanbump action](https://leanbump.grain64.com/docs/ci/) (${esc(rep.tool)}). Re-runs update this issue rather than opening another; once a release goes green the action opens a pull request instead.`
@@ -199,6 +209,28 @@ export async function upload({ host, rep, repo, workflowUrl, internal = false, f
   return data.url;
 }
 
+// ---- dry run (input dry-run: true): no push, no upload, no pull request or issue
+
+export const isDryRun = (v) => String(v ?? "").trim().toLowerCase() === "true";
+export const DRY_BODY = join(".leanbump", "pr-body.md");
+
+/** Writes the title and body the action would have used to .leanbump/pr-body.md and the job summary; touches nothing on
+ * GitHub, so it runs with a read-only token. Returns 0. */
+export function dryRun({ dir, rep, base0, workflowUrl, env }) {
+  const count = +git(dir, "rev-list", "--count", `${base0?.sha || rep.start_commit}..HEAD`).out.trim() || 0;
+  const hasCommits = count > 0;
+  const kind = hasCommits ? "pull" : "issue";
+  const title = hasCommits ? prTitle(rep) : issueTitle(rep);
+  const body = prBody(rep, { runUrl: null, workflowUrl, hasCommits, attemptPushed: false, commitCount: count });
+  mkdirSync(join(dir, ".leanbump"), { recursive: true });
+  const path = join(dir, DRY_BODY);
+  writeFileSync(path, `${kind === "pull" ? "Pull request" : "Issue"} (branch ${branchName(rep)}): ${title}\n\n${body}`);
+  console.log(`leanbump: dry run; nothing pushed, uploaded or opened. ${plural(count, "commit")} on top of the base; the ${kind === "pull" ? "pull request" : "issue"} body is in ${path}`);
+  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `Leanbump dry run: the ${kind === "pull" ? "pull request" : "issue"} it would open.\n\n**${title}**\n\n` + body);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `url=\nkind=${kind}\nnumber=\nrun-page=\ngreen=${rep.green}\npr-body=${resolve(path)}\nreport=${resolve(join(dir, "leanbump-report.json"))}\n`);
+  return 0;
+}
+
 // ---- entry point (run by action.yml)
 
 function git(dir, ...args) {
@@ -212,12 +244,17 @@ async function main() {
   const reportPath = join(dir, "leanbump-report.json");
   if (!existsSync(reportPath)) { console.log("leanbump: no report (the project is already at the target, or the run stopped early); nothing to open."); return 0; }
   const rep = JSON.parse(readFileSync(reportPath, "utf8"));
+  // action/continue.mjs recorded the base; when it continued an earlier run's branch, the PR starts at that run's pin.
+  let base0 = null;
+  try { base0 = JSON.parse(readFileSync(join(dir, ".leanbump", "base.json"), "utf8")); } catch {}
+  if (base0 && base0.from && base0.from !== rep.from) rep.first_from = base0.from;
   const repo = env.GITHUB_REPOSITORY;
+  const server = env.GITHUB_SERVER_URL || "https://github.com";
+  const workflowUrl = env.GITHUB_RUN_ID && repo ? `${server}/${repo}/actions/runs/${env.GITHUB_RUN_ID}` : null;
+  if (isDryRun(env.LEANBUMP_DRY_RUN)) return dryRun({ dir, rep, base0, workflowUrl, env });
   const token = env.LEANBUMP_GITHUB_TOKEN || env.GITHUB_TOKEN;
   if (!repo || !token) throw new Error("GITHUB_REPOSITORY and a token are needed (the action passes github.token by default)");
-  const server = env.GITHUB_SERVER_URL || "https://github.com";
-  const workflowUrl = env.GITHUB_RUN_ID ? `${server}/${repo}/actions/runs/${env.GITHUB_RUN_ID}` : null;
-  const base = env.LEANBUMP_BASE || rep.branch;
+  let base = env.LEANBUMP_BASE || rep.branch;
 
   const gh = github({ api: env.GITHUB_API_URL || "https://api.github.com", token });
   let runUrl = null;
@@ -229,22 +266,23 @@ async function main() {
     catch (e) { console.log(`leanbump: report not uploaded (${e.message}); the PR links the workflow run instead.`); }
   }
 
-  const count = +git(dir, "rev-list", "--count", `${rep.start_commit}..HEAD`).out.trim() || 0;
+  const count = +git(dir, "rev-list", "--count", `${base0?.sha || rep.start_commit}..HEAD`).out.trim() || 0;
   const hasCommits = count > 0;
+  if (!env.LEANBUMP_BASE && base0?.branch && base0.branch !== "HEAD") base = base0.branch;
   const branch = branchName(rep);
   const remote = env.LEANBUMP_REMOTE || `${server.replace("://", `://x-access-token:${token}@`)}/${repo}.git`;
   let attemptPushed = false;
   if (hasCommits) {
     const p = git(dir, "push", "--force", remote, `HEAD:refs/heads/${branch}`);
     if (p.code) throw new Error(`git push of ${branch} failed: ${p.out.replaceAll(token, "***").slice(-600)}`);
-    console.log(`leanbump: pushed ${count} commit(s) to ${branch}`);
+    console.log(`leanbump: pushed ${plural(count, "commit")} to ${branch}`);
   }
   const failed = rep.tags.find((t) => !t.status.startsWith("green"));
   if (failed && failed.attempt_branch) {
     const p = git(dir, "push", "--force", remote, `refs/heads/${failed.attempt_branch}:refs/heads/${failed.attempt_branch}`);
     attemptPushed = !p.code;
   }
-  const body = prBody(rep, { runUrl, workflowUrl, hasCommits, attemptPushed });
+  const body = prBody(rep, { runUrl, workflowUrl, hasCommits, attemptPushed, commitCount: count });
   let res;
   try {
     res = await deliver(gh, { repo, base, rep, body, hasCommits });
