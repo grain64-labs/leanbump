@@ -5,7 +5,7 @@
 // attempt is kept on branch leanbump/attempt-<tag>. leanbump-report.json and leanbump-report.md are written at the end.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { bumpLakefile, cmpTag, detectPin, git, mathlibFork, mathlibReleases, parseBuild, sh, toolchainAt } from "./lean.mjs";
+import { allowNonModules, bumpLakefile, cmpTag, detectPin, git, mathlibFork, mathlibReleases, parseBuild, sh, toolchainAt } from "./lean.mjs";
 import { deprecationFacts, planEdits, renameFacts } from "./fix.mjs";
 import { buildPrompt, callModel, estimateTokens, parseReply, pickProvider, runLookups, safePath, SYSTEM } from "./agent.mjs";
 import { renderMarkdown } from "./report.mjs";
@@ -115,6 +115,12 @@ function newRecord(tag, prev) {
 const round = (x) => Math.round(x * 10) / 10;
 
 async function build(dir, st, rec) {
+  // before every build (idempotent): a run resumed from an older leanbump gets it too
+  const opted = allowNonModules(dir);
+  if (opted) {
+    rec.notes.push(`Mathlib ${rec.tag} declares itself for the module system (requiresModuleSystem); ${opted} now sets allowNonModules, Lake's opt-out for projects whose files have no \`module\` header. Without it Lake warns once per import of Mathlib in every job, which on a large project crashed Lake (stack overflow).`);
+    log(`[${rec.tag}] ${opted}: allowNonModules set (Mathlib requires the module system)`);
+  }
   const r = await sh("lake", ["build"], { cwd: dir, timeoutSec: st.opt.buildTimeout || 0 });
   rec.builds++; rec.build_s = round(rec.build_s + r.secs);
   // --pause-on-build-timeout: a build cut by --build-timeout pauses the run instead of failing the release; lake keeps
@@ -183,6 +189,8 @@ async function runTag(dir, st, rec, provider, save) {
     const leftover = dirty.out.split("\n").map((s) => s.trim()).filter(Boolean);
     if (leftover.length) { log(`[${tag}] restoring ${leftover.length} file(s) left by an interrupted deterministic pass`); await sh("git", ["checkout", "HEAD", "--", ...leftover], { cwd: dir }); }
     let cur = rec._last;
+    const du = await depUpdate(dir, st, rec, cur);
+    if (du) cur = du;
     for (const pass of ["compiler-deprecation", "rename-map"]) {
       const facts = pass === "compiler-deprecation" ? deprecationFacts(cur.deprecations) : renameFacts(cur.errors, await renameRows(st, rec));
       const r = await tryPass(dir, st, rec, pass, facts, cur);
@@ -221,6 +229,58 @@ async function renameRows(st, rec) {
     } catch (e) { rec.notes.push(`rename map not loaded (${e.message}); the rename pass was skipped`); return []; }
   }
   return (slice.rows || []).map((r) => (Array.isArray(r) ? { old: r[0], new: r[1], confidence: r[2] } : r));
+}
+
+/** Errors whose file lives in a required package, not in the project: {pkg -> count}. */
+export function depErrorPackages(dir, errors, pkgs) {
+  const hit = new Map();
+  for (const e of errors) {
+    if (existsSync(join(dir, e.file))) continue;
+    const p = pkgs.find((n) => existsSync(join(dir, ".lake", "packages", n, e.file)));
+    if (p) hit.set(p, (hit.get(p) || 0) + 1);
+  }
+  return hit;
+}
+
+const manifestRevs = (dir) => {
+  try { return Object.fromEntries((JSON.parse(readFileSync(join(dir, "lake-manifest.json"), "utf8")).packages || []).map((p) => [p.name, p.rev])); } catch { return {}; }
+};
+
+/** Chain projects: when errors sit inside a required package (not mathlib's own deps), move that package to the newest
+ * revision its requirement allows (`lake update <pkg>`): its authors have often fixed it for the new Mathlib already.
+ * Kept only when the total error count drops and Mathlib stays at the target; otherwise the manifest is put back. */
+async function depUpdate(dir, st, rec, cur) {
+  const hit = depErrorPackages(dir, cur.errors, otherRequires(dir));
+  if (!hit.size) return null;
+  const pkgs = [...hit.keys()];
+  // kept on the record: a build paused by --build-timeout resumes this pass and must compare against the original pins
+  const manifest = rec._depManifest ?? readFileSync(join(dir, "lake-manifest.json"), "utf8");
+  rec._depManifest = manifest;
+  const before = Object.fromEntries((JSON.parse(manifest).packages || []).map((p) => [p.name, p.rev]));
+  rec.deterministic = rec.deterministic.filter((d) => d.pass !== "dependency-update");
+  const entry = { pass: "dependency-update", candidates: pkgs.length, applied: 0, kept: false, errors_before: cur.errors.length, errors_after: cur.errors.length, packages: pkgs };
+  rec.deterministic.push(entry);
+  log(`[${rec.tag}] dependency-update: ${cur.errors.length} error(s), ${[...hit.values()].reduce((a, b) => a + b, 0)} of them inside ${pkgs.join(", ")}; lake update ${pkgs.join(" ")}`);
+  const u = await sh("lake", ["update", ...pkgs], { cwd: dir, env: { ...process.env, MATHLIB_NO_CACHE_ON_UPDATE: "1" } });
+  const after = manifestRevs(dir);
+  const moved = pkgs.filter((p) => after[p] && after[p] !== before[p]);
+  const undo = (why) => { writeFileSync(join(dir, "lake-manifest.json"), manifest); delete rec._depManifest; entry.sentence = `Dependency update: ${why}; nothing changed.`; log(`[${rec.tag}] dependency-update: ${why}`); return null; };
+  if (u.code) return undo(`lake update ${pkgs.join(" ")} failed (${tail(u.out, 200)})`);
+  if (after.mathlib !== before.mathlib) return undo(`updating ${pkgs.join(", ")} would move Mathlib off ${rec.tag}`);
+  if (!moved.length) return undo(`${pkgs.join(", ")} already at the newest revision its requirement allows`);
+  entry.applied = moved.length;
+  const b = await build(dir, st, rec);
+  if (!(b.code === 0 || b.errors.length < cur.errors.length)) {
+    entry.errors_tried = b.errors.length;
+    return undo(`${moved.join(", ")} moved to a newer revision but errors went ${cur.errors.length} -> ${b.errors.length}, so the update was undone`);
+  }
+  entry.kept = true; entry.errors_after = b.errors.length; delete rec._depManifest;
+  entry.moved = moved.map((p) => ({ package: p, from: before[p], to: after[p] }));
+  const what = entry.moved.map((m) => `${m.package} ${String(m.from).slice(0, 7)} -> ${String(m.to).slice(0, 7)}`).join(", ");
+  entry.sentence = `Dependency update: ${what} (lake-manifest.json), kept (errors ${cur.errors.length} → ${b.errors.length}).`;
+  rec.notes.push(`${cur.errors.length - b.errors.length} error(s) were inside required packages; their newer upstream revisions already fix them for ${rec.tag}: ${what} (lake-manifest.json only, no source edit).`);
+  log(`[${rec.tag}] dependency-update: kept, ${what}, ${cur.errors.length} -> ${b.errors.length} error(s)`);
+  return slim(b);
 }
 
 /** Apply one deterministic pass; keep it when errors in the edited files drop (or, for deprecations, do not rise). */
@@ -262,6 +322,14 @@ async function agentLoop(dir, st, rec, provider, save) {
     for (const f of files) writeFileSync(join(dir, f), A.applying.orig[f]);
     A.applying = null; save();
   }
+  // a handoff left at 0 Lean errors means the build failed for a non-Lean reason (a Lake crash); a rebuild may now pass
+  if (A.pending && cur && cur.errors.length === 0) {
+    log(`[${rec.tag}] resuming with 0 Lean errors left; rebuilding`);
+    const b = await build(dir, st, rec);
+    cur = slim(b); rec._last = cur; save();
+    if (b.code === 0) { A.pending = null; rec.errors_after = 0; save(); return green(dir, st, rec); }
+    if (!b.errors.length) return fail(dir, st, rec, `lake build failed with no Lean error: ${b.fatal || tail(b.out)}`);
+  }
   if (A.pending) {
     const respPath = join(dir, STATE_DIR, `response-${rec.tag}-${A.pending.iter}.json`);
     if (!existsSync(respPath)) throw new Error(`waiting for the model's reply in ${respPath} (request: ${A.pending.request})`);
@@ -278,6 +346,8 @@ async function agentLoop(dir, st, rec, provider, save) {
     if (r.stop) return fail(dir, st, rec, r.stop);
   }
   while (rec.iterations < maxIters) {
+    // nothing for a model to fix: the build fails outside Lean (Lake crash, out of memory)
+    if (cur && cur.code !== 0 && cur.errors.length === 0) return fail(dir, st, rec, "lake build failed with no Lean error left for the model to fix (see the last build log)");
     const hints = hintMap(cur.errors, await renameRows(st, rec));
     const prompt = buildPrompt({ dir, from: rec.from, to: rec.tag, errors: cur.errors, hints, extra: A.extra, history: A.history });
     rec.iterations++; rec.model_calls++;

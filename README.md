@@ -2,6 +2,8 @@
 
 Move a Lean 4 project to a newer Mathlib release and repair it until `lake build` passes. One release at a time, one git commit per green release, and a report that labels every change.
 
+Home page, docs and the public benchmark: https://grain64.com/leanbump/
+
 ## Quick start
 
 Node 18+, git, and [elan](https://github.com/leanprover/elan). No npm dependencies. In your project's checkout, on a clean tree:
@@ -24,6 +26,8 @@ cat leanbump-report.md     # what changed and why, ready to paste into a PR
 ```
 
 The release you are on is read from `lake-manifest.json` (then `lean-toolchain`); `--to` defaults to the latest `v4.N.0` tag.
+
+**What it has done so far.** On 8 other public Lean projects, each bumped across 3 or 4 Mathlib releases between v4.28.0 and v4.35.0, 7 broke. The Action with no model key took none of those 7 to its target (each got 1 to 5 of its 5 to 8 releases green). A reference repair by a person steering an agent got 5 of the 7 green, 2 of them with a statement changed. These are a different set from the eight projects in the table below. Per-project diffs and the commands to re-run them: https://grain64.com/leanbump/benchmark/
 
 ## In CI: the bump arrives as a pull request
 

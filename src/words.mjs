@@ -13,6 +13,7 @@ const PASS_TEXT = { "compiler-deprecation": "Compiler notices", "rename-map": "R
 
 /** One sentence for one no-model pass of one release (replaces the raw "x rewrite(s) of y candidate(s)" log line). */
 export function stepSentence(d) {
+  if (d.sentence) return d.sentence;
   const who = PASS_TEXT[d.pass] ?? String(d.pass ?? "");
   if (!d.candidates) return `${who}: nothing to apply.`;
   if (!d.applied) return `${who}: ${plural(d.candidates, "candidate")} found, none matched the source.`;
