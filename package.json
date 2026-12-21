@@ -1,6 +1,6 @@
 {
   "name": "leanbump",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Move a Lean 4 project to a newer Mathlib release and repair it until lake build passes: one commit per green release, every change labelled.",
   "type": "module",
   "bin": { "leanbump": "bin/leanbump.mjs", "leanbump-scan": "bin/leanbump-scan.mjs" },

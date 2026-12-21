@@ -2,16 +2,16 @@
 //   - it touches a file outside the project's own sources: anything under .lake/ or lake-packages/ (dependency
 //     checkouts, which a fresh clone fetches again, so an edit there is lost and the "green" was not real), or the pin
 //     files lean-toolchain, lakefile.* and lake-manifest.json (only leanbump's mechanical pin move may change those);
-//   - it adds sorry, admit, an axiom declaration or native_decide;
+//   - it adds sorry, admit, an axiom declaration, native_decide, `decide +native` or Lean.ofReduceBool;
 //   - it adds or raises set_option maxHeartbeats / synthInstance.maxHeartbeats (0 means no limit, the highest value).
 // Pure functions; src/run.mjs records every refusal and tells the model why in the next round.
 
 export const RULES = {
-  "protected-path": "edits outside the project's own sources (.lake/, lake-packages/, lean-toolchain, lakefile.*, lake-manifest.json) are not allowed; only the pin move changes those",
+  "protected-path": "edits outside the project's own sources (.lake/, lake-packages/, lean-toolchain, lakefile.*, lake-manifest.json, at any depth) are not allowed; only the pin move changes those",
   sorry: "adds sorry",
   admit: "adds admit",
   axiom: "adds an axiom declaration",
-  native_decide: "adds native_decide (it trusts the compiler, not the kernel)",
+  native_decide: "adds native_decide, decide +native or ofReduceBool (it trusts the compiler, not the kernel)",
   maxHeartbeats: "adds or raises set_option maxHeartbeats",
   "synthInstance.maxHeartbeats": "adds or raises set_option synthInstance.maxHeartbeats",
 };
@@ -20,7 +20,9 @@ export const RULES = {
 export function protectedPath(file) {
   const f = String(file ?? "").replace(/\\/g, "/").replace(/^(\.\/)+/, "");
   if (/(^|\/)\.lake(\/|$)/.test(f) || /(^|\/)lake-packages(\/|$)/.test(f)) return true;
-  return f === "lean-toolchain" || f === "lake-manifest.json" || /^lakefile\.[A-Za-z]+$/.test(f);
+  // pin files by basename at any depth (multi-package repos), any case (case-insensitive filesystems)
+  const base = f.split("/").pop().toLowerCase();
+  return base === "lean-toolchain" || base === "lake-manifest.json" || /^lakefile\.[a-z]+$/.test(base);
 }
 
 // Lean comments are dropped first, so a "-- no sorry here" remark is not counted; strings are left alone (rare in proofs).
@@ -39,7 +41,8 @@ export function stripComments(s) {
 const TOKENS = [
   ["sorry", /(?<![\w.'])sorry(?![\w'])/g],
   ["admit", /(?<![\w.'])admit(?![\w'])/g],
-  ["native_decide", /(?<![\w.'])native_decide(?![\w'])/g],
+  // native_decide and its newer spellings: `decide +native`, `native := true`, and the Lean.ofReduceBool it expands to
+  ["native_decide", /(?<![\w.'])native_decide(?![\w'])|\+native(?![\w'])|(?<![\w'])native\s*:=\s*true(?![\w'])|(?<![\w'])(?:Lean\.)?ofReduceBool(?![\w'])/g],
   // an axiom declaration: `axiom foo : P`, with optional attributes and modifiers before it
   ["axiom", /^[ \t]*(?:@\[[^\]\n]*\][ \t]*)?(?:(?:private|protected|noncomputable|unsafe)[ \t]+)*axiom[ \t]+[^\s:]/gm],
 ];

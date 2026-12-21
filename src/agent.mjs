@@ -17,7 +17,7 @@ Reply with ONE JSON object and nothing else:
 Rules:
 - "old" must occur exactly once in that file; include enough surrounding text to make it unique. Keep whitespace exact.
 - label: rename (a name changed), signature (a lemma's arguments, implicitness or statement shape changed), reproof (a proof had to be rewritten).
-- Edits that are refused (not applied, and you are told why): adding sorry, admit, native_decide or an axiom declaration; adding or raising set_option maxHeartbeats or synthInstance.maxHeartbeats; any file under .lake/ or lake-packages/ (dependencies), and lean-toolchain, lakefile.* or lake-manifest.json. Fix the project's own source files. Do not weaken a theorem's statement; if a statement must change, label it signature and say why.
+- Edits that are refused (not applied, and you are told why): adding sorry, admit, native_decide (or decide +native, Lean.ofReduceBool) or an axiom declaration; adding or raising set_option maxHeartbeats or synthInstance.maxHeartbeats; any file under .lake/ or lake-packages/ (dependencies), and lean-toolchain, lakefile.* or lake-manifest.json at any depth. Fix the project's own source files. Do not weaken a theorem's statement; if a statement must change, label it signature and say why.
 - Prefer Mathlib's current names. Use grep to find a renamed lemma in Mathlib (it searches .lake/packages/mathlib/Mathlib); read a Mathlib file by the path grep prints.
 - You may return reads/greps with no edits when you need more context; results arrive in the next request.
 - Fix the first error of a file first: later errors in the same file are often consequences.`;

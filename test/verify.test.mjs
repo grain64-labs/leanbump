@@ -110,3 +110,21 @@ test("declared drivers run in the fresh clone and their outcome reaches the PR b
   assert.match(line, /lint: 2 problems/);
   assert.match(checksLine({ verify: { tree: "fresh-clone", ok: true, checks: [] } }), /declares no test or lint driver/);
 });
+
+test("checkPackages: the first dirty file keeps its first letter", async () => {
+  const { dep, dir } = project();
+  writeFileSync(join(dep, "Dep.lean"), "-- edited\n");
+  const { checkPackages } = await import("../src/verify.mjs");
+  const [p] = await checkPackages(dir);
+  assert.equal(p.pristine, false);
+  assert.match(p.why, /: Dep\.lean$/);
+});
+
+test("checkPackages: an untracked .lake/ in a dependency is its own build output, not an edit", async () => {
+  const { dep, dir } = project();
+  mkdirSync(join(dep, ".lake", "build"), { recursive: true });
+  writeFileSync(join(dep, ".lake", "build", "x.olean"), "x");
+  const { checkPackages } = await import("../src/verify.mjs");
+  const [p] = await checkPackages(dir);
+  assert.equal(p.pristine, true, p.why);
+});

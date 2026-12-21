@@ -15,7 +15,7 @@ test("protected paths: .lake/, lake-packages/, lean-toolchain, lakefile.*, lake-
   assert.equal(rule("lakefile.lean", "a", "b"), "protected-path");
   assert.equal(rule("lakefile.toml", "a", "b"), "protected-path");
   assert.equal(rule("./lake-manifest.json", "a", "b"), "protected-path");
-  assert.equal(protectedPath("Foo/lakefile.lean"), false); // a source file of that name deeper in the tree is the project's
+  assert.equal(protectedPath("Foo/lakefile.lean"), true); // pin files at any depth (multi-package repos)
   assert.equal(rule("Foo/Bar.lean", "exact h", "exact h.symm"), null);
 });
 

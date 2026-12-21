@@ -23,7 +23,8 @@ export async function checkPackages(dir) {
     if (!existsSync(path)) continue;
     if (!existsSync(join(path, ".git"))) { out.push({ name: p.name, path, pristine: false, why: "not a git checkout" }); continue; }
     const head = (await git(path, "rev-parse", "HEAD")).out.trim();
-    const dirty = (await git(path, "status", "--porcelain")).out.trim();
+    // porcelain lines start with a 2-char status: never trim the first one. Untracked .lake/ is the dependency's own build output.
+    const dirty = (await git(path, "status", "--porcelain")).out.split("\n").filter((l) => l.trim() && !/^\?\? \.lake\/?$/.test(l)).join("\n");
     const why = p.rev && head !== p.rev ? `at ${head.slice(0, 10)}, the manifest pins ${p.rev.slice(0, 10)}`
       : dirty ? `${dirty.split("\n").length} changed or untracked file(s): ${dirty.split("\n").slice(0, 3).map((l) => l.slice(3)).join(", ")}` : null;
     out.push({ name: p.name, path, pristine: !why, why });
