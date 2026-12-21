@@ -1,4 +1,4 @@
-// Critique M2.2 defect 2: a run stops before the next release when its budget would run out, the pull request says
+// A run stops before the next release when its budget would run out, the pull request says
 // how far it got, and the next run continues from that branch instead of starting over.
 import { test } from "node:test";
 import assert from "node:assert/strict";

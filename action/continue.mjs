@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The first step of the leanbump action (Critique M2.2 defect 2): a project many releases behind arrives over several
+// The first step of the leanbump action: a project many releases behind arrives over several
 // runs. Each run stops at its time budget and opens the pull request with the releases that are green; this step makes
 // the next run continue from that branch instead of starting over from the base.
 //  - resolves the target (the input, else the newest Mathlib release),

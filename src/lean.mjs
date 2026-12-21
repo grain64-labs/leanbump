@@ -7,12 +7,12 @@ import { join } from "node:path";
 export const MATHLIB_URL = "https://github.com/leanprover-community/mathlib4";
 
 // A build can print more than a JS string holds (a single error message with a huge term overflowed 512 MB on
-// teorth/Analysis, M3). Keep every line, but cut a line at MAX_LINE chars; past MAX_TOTAL keep only message headers
+// teorth/Analysis). Keep every line, but cut a line at MAX_LINE chars; past MAX_TOTAL keep only message headers
 // (what parseBuild reads) and say how much was dropped.
 export const MAX_LINE = 20000, MAX_TOTAL = 64 * 1024 * 1024;
 const HEADER_RE = /^(error|warning|info|trace): |^[✖✔⚠ℹ] |^Build completed|^Some required|^leanbump: |Stack overflow detected|INTERNAL PANIC/;
 // Past the cap only these survive, and only up to a hard cap of twice the cap: a build whose every line is a warning
-// header (teorth/Analysis, M3, 16 Dec) otherwise grew the kept text without bound and ran the CLI out of heap.
+// header (teorth/Analysis) otherwise grew the kept text without bound and ran the CLI out of heap.
 const ERROR_RE = /^error: |^✖ |^Build completed|^Some required|^leanbump: |Stack overflow detected|INTERNAL PANIC/;
 // V8 keeps a sliced string's whole parent alive; copy what we keep so a kept line does not pin its 64 KB chunk.
 const own = (s) => Buffer.from(s, "utf8").toString("utf8");

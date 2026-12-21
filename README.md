@@ -48,13 +48,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
-      - uses: grain64-labs/leanbump@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: grain64-labs/leanbump@v6
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}   # optional
 ```
 
-and tick **Allow GitHub Actions to create and approve pull requests** in Settings → Actions → General. Green at the target: a pull request with one commit per release and every change labelled. Part of the way: the releases that build, plus each error left at the next one with its goal state. None: an issue with that list. Many releases behind: each run stops at its `time-budget` (240 minutes) with the releases that build, and the next run continues the same branch and pull request. Inputs, outputs and what is uploaded: [leanbump.grain64.com/docs/ci/](https://leanbump.grain64.com/docs/ci/).
+**What the action uploads.** The `upload` input defaults to `"auto"`: for a public repository the action sends the report to leanbump.grain64.com and links its run page from the pull request. That report includes the before and after source text of every change it made. Set `upload: "false"` to keep the report inside GitHub; private repositories upload nothing unless you set `upload: "true"`.
+
+Then tick **Allow GitHub Actions to create and approve pull requests** in Settings → Actions → General. Green at the target: a pull request with one commit per release and every change labelled. Part of the way: the releases that build, plus each error left at the next one with its goal state. None: an issue with that list. Many releases behind: each run stops at its `time-budget` (240 minutes) with the releases that build, and the next run continues the same branch and pull request. Inputs, outputs and what is uploaded: [grain64.com/leanbump/docs/ci/](https://grain64.com/leanbump/docs/ci/).
+
+`v6` is the tag of this release (package version 0.6.0); v1 to v5 are the earlier releases of this repository. To run exactly the code you reviewed, pin the commit SHA the tag points to instead of the tag.
 
 **Try it without write access.** With `dry-run: "true"` the action bumps and repairs as usual, but pushes nothing, uploads nothing and opens nothing. The pull request body goes to the job summary and to a file whose path is the `pr-body` output, so the job needs only `permissions: contents: read` and no secret. This repository runs exactly that at every push ([.github/workflows/verify.yml](.github/workflows/verify.yml)): on GitHub's own runner, the action moves a one-file project from Mathlib v4.35.0 to v4.36.0 with no model key, and keeps the report and the pull request body as an artifact. That check does not cover pushing the branch or opening the pull request. Those need the `contents: write` and `pull-requests: write` permissions above, in your own repository.
 
@@ -65,7 +69,7 @@ and tick **Allow GitHub Actions to create and approve pull requests** in Setting
 3. If a model key is set, an agent loop on what is left: the model sees each error with its goal state and the lines around it, may ask to read a file or grep Mathlib's sources, and answers with exact-match edits. An edit whose `old` text is not found exactly once is rejected; an iteration that makes the build worse is reverted. At most 8 model calls per release (`--max-iters`).
 4. Green: one commit for that release, then the next release. Not green: the tree is reset to the last green release, the attempt is kept on a branch `leanbump/attempt-v4.N.0`, and the run stops.
 
-It never adds `sorry`, `admit` or `axiom` to make a build pass: an edit that does is rejected.
+A guard refuses any model edit a maintainer could not merge: one that adds `sorry`, `admit`, an `axiom`, `native_decide` or a new or raised `maxHeartbeats`, or that touches `.lake/`, `lake-packages/`, `lean-toolchain`, `lakefile.*` or `lake-manifest.json` (only the pin move changes those). The model is told why, and the PR body lists every refused edit.
 
 ## The report
 
@@ -118,11 +122,11 @@ leanbump scan [dir] [--to v4.N.0] [--json] list renamed or removed names only (n
 --allow-dirty     run on a tree with uncommitted changes
 ```
 
-Exit code 0 when the target is green, 1 when it stopped earlier (the tree is then green at the last good release), 3 on handoff.
+Exit code 0 when the target is green, 1 when it stopped earlier (the tree is then green at the last good release), 3 on handoff, 4 when paused on a build timeout (`--pause-on-build-timeout`).
 
-**Bring any model.** `LEANBUMP_AGENT_CMD` names a command that reads `{"system","prompt"}` JSON on stdin and prints the reply. `--agent handoff` writes each request to `.leanbump/request-<tag>-<n>.md`; put the reply in `.leanbump/response-<tag>-<n>.json` and run `leanbump run --resume`.
+**Bring any model.** `LEANBUMP_AGENT_CMD` names a program, with its arguments, that reads `{"system","prompt"}` JSON on stdin and prints the reply. It runs without a shell: the value is split on spaces (quotes group words), and pipes, redirects and `$VARS` are not interpreted, so put a pipeline in a script and name the script. `--agent handoff` writes each request to `.leanbump/request-<tag>-<n>.md`; put the reply in `.leanbump/response-<tag>-<n>.json` and run `leanbump run --resume`.
 
-**What leaves your machine.** Without a key, only the rename-map slice for your two releases is downloaded from leanbump.grain64.com; your source stays local. With a key, the error messages, goal states, the lines around each error and the files the model asks to read go to the provider you chose, with your key.
+**What leaves your machine.** Without a key, only the rename-map slice for your two releases is downloaded from leanbump.grain64.com (the API host); your source stays local. (The GitHub Action is different: see "What the action uploads" above.) With a key, the error messages, goal states, the lines around each error and the files the model asks to read go to the provider you chose, with your key.
 
 ## Before a bump: the scan
 
@@ -138,10 +142,10 @@ Unit tests, including the Anthropic and OpenRouter providers against a local moc
 
 ## More
 
-[Leanbump](https://leanbump.grain64.com/): look up any old Mathlib name, scan a public repo in the browser, and the data behind the tool:
+[Leanbump](https://grain64.com/leanbump/): look up any old Mathlib name, scan a public repo in the browser, and the data behind the tool:
 
-- [What a Mathlib bump breaks in 8 real Lean projects](https://leanbump.grain64.com/benchmark/)
-- [How long a Mathlib deprecation warning lasts](https://leanbump.grain64.com/alias-lifespan/)
-- [Mathlib update tools compared](https://leanbump.grain64.com/alternatives/)
+- [What a Mathlib bump breaks in 8 real Lean projects](https://grain64.com/leanbump/benchmark/)
+- [How long a Mathlib deprecation warning lasts](https://grain64.com/leanbump/alias-lifespan/)
+- [Mathlib update tools compared](https://grain64.com/leanbump/alternatives/)
 
 Apache-2.0.

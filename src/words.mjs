@@ -1,6 +1,6 @@
 // The customer's words for a leanbump report, shared by the CLI report (report.mjs), the pull request body
-// (action/pr.mjs) and, through a test that compares them, the run page (api/src/runs.ts). Critique M2.2 defect 3:
-// count what was done, name who did it in plain words, no raw log lines, real plurals.
+// (action/pr.mjs) and the hosted run page. The rules: count what was done, name who did it in plain words, no raw
+// log lines, real plurals.
 
 /** "1 commit", "3 commits"; irregular plural as the third argument. */
 export const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;

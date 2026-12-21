@@ -1,8 +1,8 @@
 // The agent loop's model side for `leanbump run`. One stateless request per iteration: the remaining errors with their
 // goal states and source context, rename-map hints, and the results of the model's own reads and Mathlib greps.
 // The model answers with JSON: exact-match edits, plus optional reads/greps for the next iteration.
-// Providers: ANTHROPIC_API_KEY, OPENROUTER_API_KEY, LEANBUMP_AGENT_CMD (any command: request JSON on stdin, reply on
-// stdout), or --agent handoff (writes the request to a file and stops; `leanbump run --resume` continues).
+// Providers: ANTHROPIC_API_KEY, OPENROUTER_API_KEY, LEANBUMP_AGENT_CMD (a program and its arguments, run without
+// a shell: request JSON on stdin, reply on stdout), or --agent handoff (writes the request to a file and stops; `leanbump run --resume` continues).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sh } from "./lean.mjs";
@@ -17,7 +17,7 @@ Reply with ONE JSON object and nothing else:
 Rules:
 - "old" must occur exactly once in that file; include enough surrounding text to make it unique. Keep whitespace exact.
 - label: rename (a name changed), signature (a lemma's arguments, implicitness or statement shape changed), reproof (a proof had to be rewritten).
-- Never introduce sorry, admit or axiom. Do not weaken a theorem's statement; if a statement must change, label it signature and say why.
+- Edits that are refused (not applied, and you are told why): adding sorry, admit, native_decide or an axiom declaration; adding or raising set_option maxHeartbeats or synthInstance.maxHeartbeats; any file under .lake/ or lake-packages/ (dependencies), and lean-toolchain, lakefile.* or lake-manifest.json. Fix the project's own source files. Do not weaken a theorem's statement; if a statement must change, label it signature and say why.
 - Prefer Mathlib's current names. Use grep to find a renamed lemma in Mathlib (it searches .lake/packages/mathlib/Mathlib); read a Mathlib file by the path grep prints.
 - You may return reads/greps with no edits when you need more context; results arrive in the next request.
 - Fix the first error of a file first: later errors in the same file are often consequences.`;
@@ -122,10 +122,27 @@ export function parseReply(text) {
   }
 }
 
+/** LEANBUMP_AGENT_CMD as a program and its arguments, split on spaces with '…' and "…" quoting. No shell runs it:
+ *  pipes, redirects, $VARS and globs are passed as plain text. Wrap a pipeline in a script and name the script. */
+export function splitCommand(cmd) {
+  const argv = [];
+  let cur = "", q = null, has = false;
+  for (const ch of String(cmd)) {
+    if (q) { if (ch === q) q = null; else cur += ch; continue; }
+    if (ch === "'" || ch === '"') { q = ch; has = true; continue; }
+    if (/\s/.test(ch)) { if (has) { argv.push(cur); cur = ""; has = false; } continue; }
+    cur += ch; has = true;
+  }
+  if (q) throw new Error("LEANBUMP_AGENT_CMD has an unclosed quote");
+  if (has) argv.push(cur);
+  if (!argv.length) throw new Error("LEANBUMP_AGENT_CMD is empty");
+  return argv;
+}
+
 export function pickProvider(opt) {
   if (opt.agent === "none") return null;
   if (opt.agent === "handoff") return { name: "handoff" };
-  if (process.env.LEANBUMP_AGENT_CMD) return { name: "cmd", cmd: process.env.LEANBUMP_AGENT_CMD };
+  if (process.env.LEANBUMP_AGENT_CMD) return { name: "cmd", argv: splitCommand(process.env.LEANBUMP_AGENT_CMD) };
   if (process.env.ANTHROPIC_API_KEY) return { name: "anthropic", model: opt.model || process.env.LEANBUMP_MODEL || "claude-sonnet-5-5" };
   if (process.env.OPENROUTER_API_KEY) return { name: "openrouter", model: opt.model || process.env.LEANBUMP_MODEL || "anthropic/claude-sonnet-5.5" };
   return null;
@@ -162,7 +179,9 @@ export async function callModel(provider, prompt) {
   if (provider.name === "cmd") {
     const { spawn } = await import("node:child_process");
     const text = await new Promise((resolve, reject) => {
-      const p = spawn(provider.cmd, { shell: true, stdio: ["pipe", "pipe", "inherit"] });
+      const [prog, ...args] = provider.argv;
+      const p = spawn(prog, args, { shell: false, stdio: ["pipe", "pipe", "inherit"] });
+      p.on("error", reject);
       let out = "";
       p.stdout.on("data", (d) => (out += d));
       p.on("close", (code) => (code ? reject(new Error(`LEANBUMP_AGENT_CMD exited ${code}`)) : resolve(out)));

@@ -61,7 +61,7 @@ test("green body: marker, labelled groups, footer with run page and workflow run
   assert.match(b, /\[Run page\]\(https:\/\/leanbump\.grain64\.com\/run\/abc123\)/);
   assert.match(b, /\[workflow run\]\(https:\/\/github\.com\/o\/r\/actions\/runs\/9\)/);
   assert.doesNotMatch(b, /Left to do/);
-  // Critique M2.2 defect 3: count what was done, plain "by" words, real plurals
+  // count what was done, plain "by" words, real plurals
   assert.match(b, /changes without a model: \d+ · (changes by the model: \d+ · )?errors at the new pin: \d+ · errors left: 0/);
   assert.match(b, /\| Mathlib release \| errors at the new pin \| changes without a model \| errors left \| commit \|/);
   assert.doesNotMatch(b, /\(s\)|compiler-deprecation \||rename-map \||fixed without a model/);
@@ -185,10 +185,46 @@ test("repoPrivate: event value wins; on schedule (no value) the API decides; an 
   assert.equal(await repoPrivate(async () => ({}), "o/r", ""), "true");
 });
 
-test("upload: the e2e script's uploads carry the internal header, a user's never do", async () => {
+test("upload: LEANBUMP_UPLOAD_HEADER adds one header; unset or malformed adds none; it cannot replace content-type", async () => {
   const seen = [];
-  const f = async (_u, init) => { seen.push(init.headers["x-holdco-internal"]); return new Response(JSON.stringify({ url: "https://h/run/abc" }), { status: 201 }); };
+  const f = async (_u, init) => { seen.push(init.headers); return new Response(JSON.stringify({ url: "https://h/run/abc" }), { status: 201 }); };
   await upload({ host: "https://h", rep: green, repo: "o/r", fetchImpl: f });
-  await upload({ host: "https://h", rep: green, repo: "o/r", internal: true, fetchImpl: f });
-  assert.deepEqual(seen, [undefined, "1"]);
+  await upload({ host: "https://h", rep: green, repo: "o/r", header: "X-Run-Tag: ci", fetchImpl: f });
+  await upload({ host: "https://h", rep: green, repo: "o/r", header: "no colon here", fetchImpl: f });
+  await upload({ host: "https://h", rep: green, repo: "o/r", header: "content-type: text/plain", fetchImpl: f });
+  assert.deepEqual(Object.keys(seen[0]).sort(), ["content-type", "user-agent"]);
+  assert.equal(seen[1]["x-run-tag"], "ci");
+  assert.deepEqual(Object.keys(seen[2]).sort(), ["content-type", "user-agent"]);
+  assert.equal(seen[3]["content-type"], "application/json");
+});
+
+// ---- label counts and refused edits in the body
+import { labelLine, refusedLine } from "../action/pr.mjs";
+import { renderMarkdown } from "../src/report.mjs";
+
+test("PR body carries the label-count line", () => {
+  const line = labelLine(green);
+  assert.match(line, /^Labels: \d+ rename · \d+ signature · \d+ reproof · 0 unresolved$/);
+  assert.ok(prBody(green).includes(line));
+  assert.match(labelLine(partial), /· [1-9]\d* unresolved$/);
+});
+
+test("PR body says Refused: none when the guard refused nothing", () => {
+  assert.match(prBody(green), /Refused: none\./);
+  assert.ok(!prBody(green).includes("### Refused edits"));
+});
+
+test("PR body and report list refused edits with the reason", () => {
+  const rep = JSON.parse(JSON.stringify(green));
+  rep.tags[0].refused = [
+    { file: ".lake/packages/AddCombi/X.lean", rule: "protected-path", why: "edits outside the project's own sources are not allowed" },
+    { file: "Foo.lean", rule: "maxHeartbeats", why: "adds or raises set_option maxHeartbeats" },
+  ];
+  const b = prBody(rep);
+  assert.match(refusedLine(rep), /\*\*Refused: 2 edits \(1 outside the project's sources, 1 maxHeartbeats\)\.\*\*/);
+  assert.ok(b.includes("### Refused edits (2)"));
+  assert.ok(b.includes("`.lake/packages/AddCombi/X.lean`"));
+  const md = renderMarkdown(rep);
+  assert.match(md, /Refused by the guard: 2 edits/);
+  assert.match(md, /### Refused edits/);
 });

@@ -1,4 +1,4 @@
-// A build that prints more than a JS string holds must not crash `leanbump run` (M3, teorth/Analysis, 16 Dec:
+// A build that prints more than a JS string holds must not crash `leanbump run` (teorth/Analysis:
 // RangeError: Invalid string length in sh()). Output is bounded; error headers survive so parseBuild still works.
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
@@ -32,7 +32,7 @@ test("sh survives a command printing far more than the cap", async () => {
   assert.equal(parseBuild(r.out).errors[0].file, "C.lean");
 });
 
-test("a flood of warning headers stays inside an 800 MB heap (the old cap needed over 1.2 GB) (Analysis OOM, 16 Dec)", () => {
+test("a flood of warning headers stays inside an 800 MB heap (the old cap needed over 1.2 GB)", () => {
   const r = spawnSync(process.execPath, ["--max-old-space-size=800", fileURLToPath(new URL("./fixtures/heap-probe.mjs", import.meta.url))], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr.slice(-500));
   const o = JSON.parse(r.stdout.trim().split("\n").pop());

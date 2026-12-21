@@ -9,8 +9,10 @@ import { allowNonModules, bumpLakefile, cmpTag, detectPin, git, mathlibFork, mat
 import { deprecationFacts, planEdits, renameFacts } from "./fix.mjs";
 import { buildPrompt, callModel, estimateTokens, parseReply, pickProvider, runLookups, safePath, SYSTEM } from "./agent.mjs";
 import { renderMarkdown } from "./report.mjs";
+import { refuseEdit, refusedByRule } from "./guard.mjs";
+import { verifyClean } from "./verify.mjs";
 
-const VERSION = "0.2.0";
+export const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const STATE_DIR = ".leanbump";
 const log = (...a) => console.log("leanbump:", ...a);
 
@@ -59,7 +61,7 @@ export async function run(opt) {
     st.cursor++;
     save();
   }
-  return finish(dir, st, statePath);
+  return await finish(dir, st, statePath);
 }
 
 /** Why to stop before the next release, or null. A time budget stops when the longest release so far would overrun it,
@@ -91,7 +93,7 @@ async function start(opt) {
   const head = (await git(dir, "rev-parse", "HEAD")).out.trim();
   const branch = (await git(dir, "rev-parse", "--abbrev-ref", "HEAD")).out.trim();
   return {
-    opt: { maxReleases: opt.maxReleases || 0, timeBudget: opt.timeBudget || 0, agent: opt.agent, model: opt.model, maxIters: opt.maxIters, buildTimeout: opt.buildTimeout, pauseOnTimeout: !!opt.pauseOnTimeout, mapFile: opt.map, host: opt.host, skipCache: opt.skipCache },
+    opt: { maxReleases: opt.maxReleases || 0, timeBudget: opt.timeBudget || 0, agent: opt.agent, model: opt.model, maxIters: opt.maxIters, buildTimeout: opt.buildTimeout, pauseOnTimeout: !!opt.pauseOnTimeout, noVerify: !!opt.noVerify, mapFile: opt.map, host: opt.host, skipCache: opt.skipCache },
     tags, cursor: 0, current: null,
     report: { tool: `leanbump ${VERSION}`, project: dir, branch, start_commit: head, from, target, started_at: new Date().toISOString(), tags: [] },
   };
@@ -107,7 +109,7 @@ function excludeLocal(dir) {
 function newRecord(tag, prev) {
   return {
     tag, from: prev, phase: "bump", status: null, toolchain: null, errors_before: null, errors_after_deterministic: null, errors_after: null,
-    deprecation_warnings_before: null, deterministic: [], changes: [], unresolved: [], iterations: 0, model_calls: 0,
+    deprecation_warnings_before: null, deterministic: [], changes: [], refused: [], unresolved: [], iterations: 0, model_calls: 0,
     tokens: { input: 0, output: 0, measured: true }, wall_clock_s: 0, agent_wait_s: 0, builds: 0, build_s: 0, update_s: 0, cache_s: 0, commit: null, attempt_branch: null, notes: [],
   };
 }
@@ -382,20 +384,25 @@ function hintMap(errors, rows) {
   return m;
 }
 
-const FORBIDDEN = /\b(sorry|admit)\b|^\s*axiom\b/m;
-
-async function applyReply(dir, st, rec, reply, cur, save = () => {}) {
+export async function applyReply(dir, st, rec, reply, cur, save = () => {}) {
   const A = rec._agent;
   const it = rec.iterations;
   if (reply.error) { A.history.push(`iteration ${it}: your reply was not usable (${reply.error}); reply with one JSON object.`); return { cur }; }
   A.extra = await runLookups(dir, reply);
   const applied = [], rejected = [];
   const orig = new Map(), next = new Map();
+  rec.refused ||= [];
   for (const e of reply.edits) {
+    // the mergeability guard (src/guard.mjs): refused edits are recorded and the reason goes back to the model
+    const no = refuseEdit(e.file, e.old, e.new);
+    if (no) {
+      rec.refused.push({ file: String(e.file ?? ""), rule: no.rule, why: no.why, iteration: it, before: String(e.old ?? "").slice(0, 300), after: String(e.new ?? "").slice(0, 300) });
+      rejected.push(`${e.file}: REFUSED, ${no.why}; find a fix in the project's own sources that does not need this`);
+      continue;
+    }
     const p = safePath(dir, e.file);
     if (!p || !existsSync(p)) { rejected.push(`${e.file}: no such project file`); continue; }
     if (typeof e.old !== "string" || typeof e.new !== "string" || !e.old) { rejected.push(`${e.file}: edit needs non-empty "old" and a "new" string`); continue; }
-    if (FORBIDDEN.test(e.new) && !FORBIDDEN.test(e.old)) { rejected.push(`${e.file}: sorry/admit/axiom are not allowed`); continue; }
     const src = next.has(e.file) ? next.get(e.file) : readFileSync(p, "utf8");
     const n = src.split(e.old).length - 1;
     if (n !== 1) { rejected.push(`${e.file}: "old" text found ${n} times (must be exactly once): ${JSON.stringify(e.old.slice(0, 80))}`); continue; }
@@ -477,13 +484,22 @@ function finishRecord(rec) {
   return r;
 }
 
-function finish(dir, st, statePath) {
+async function finish(dir, st, statePath) {
   const rep = st.report;
-  rep.finished_at = new Date().toISOString();
   const tags = rep.tags;
   const greens = tags.filter((t) => t.status.startsWith("green"));
   rep.reached = greens.length ? greens[greens.length - 1].tag : rep.from;
-  rep.green = rep.reached === rep.target;
+  // the final verdict comes from the committed tree in a fresh clone, not from the working tree (src/verify.mjs)
+  if (greens.length) {
+    if (st.opt.noVerify) rep.verify = { tree: "working-tree", commit: (await git(dir, "rev-parse", "HEAD")).out.trim(), ok: true, reason: "--no-clean-verify: the fresh-clone build was skipped" };
+    else {
+      log(`verifying: lake build of ${rep.reached} in a fresh clone of the committed tree`);
+      rep.verify = await verifyClean(dir, { buildTimeout: st.opt.buildTimeout || 0 });
+      log(rep.verify.ok ? `fresh clone builds (${rep.verify.secs}s)` : `fresh clone does NOT build: ${rep.verify.reason}`);
+    }
+  }
+  rep.finished_at = new Date().toISOString();
+  rep.green = rep.reached === rep.target && (!rep.verify || rep.verify.ok);
   rep.totals = {
     tags_attempted: tags.length, tags_green: greens.length,
     errors_before: sum(tags, "errors_before"), errors_fixed_without_model: sum(tags, "errors_fixed_without_model"),
@@ -492,6 +508,8 @@ function finish(dir, st, statePath) {
     changes_by_label: count(tags.flatMap((t) => t.changes.map((c) => c.label))),
     changes_by_source: count(tags.flatMap((t) => t.changes.map((c) => c.by))),
     unresolved: tags.reduce((s, t) => s + t.unresolved.length, 0),
+    refused: tags.reduce((s, t) => s + (t.refused || []).length, 0),
+    refused_by_rule: refusedByRule(tags.flatMap((t) => t.refused || [])),
     model_calls: sum(tags, "model_calls"), iterations: sum(tags, "iterations"),
     tokens_input: tags.reduce((s, t) => s + t.tokens.input, 0), tokens_output: tags.reduce((s, t) => s + t.tokens.output, 0),
     tokens_measured: tags.every((t) => t.tokens.measured),

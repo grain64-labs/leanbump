@@ -1,5 +1,5 @@
 {
- "tool": "leanbump 0.2.0",
+ "tool": "leanbump 0.6.0",
  "project": "/home/runner/work/project",
  "branch": "main",
  "start_commit": "0beba0375b154a28ac53dea13f9da32e37ba29ba",

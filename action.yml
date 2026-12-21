@@ -72,6 +72,9 @@ outputs:
   green:
     description: '"true" when lake build passes at the target.'
     value: ${{ steps.pr.outputs.green }}
+  result:
+    description: '"no-update" (already at the target), "green" (lake build passes at the target), "partial" (the releases that build are proposed; the target is not reached yet) or "failed" (nothing that builds to propose; an issue lists the errors).'
+    value: ${{ steps.pr.outputs.result }}
   pr-body:
     description: With dry-run, the path of the file holding the pull request (or issue) title and body.
     value: ${{ steps.pr.outputs.pr-body }}
@@ -85,9 +88,18 @@ runs:
     - name: Install elan (Lean toolchain manager)
       shell: bash
       run: |
+        # A pinned elan release, checked against its SHA-256 before it runs. Nothing is fetched from a branch.
         if ! command -v elan >/dev/null 2>&1 && [ ! -x "$HOME/.elan/bin/elan" ]; then
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64)  a=x86_64-unknown-linux-gnu;  sum=797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4 ;;
+            Linux-aarch64) a=aarch64-unknown-linux-gnu; sum=bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695 ;;
+            *) echo "::error::leanbump installs elan on Linux runners only; install elan before this step"; exit 1 ;;
+          esac
+          d=$(mktemp -d)
+          curl -sSfL "https://github.com/leanprover/elan/releases/download/v4.5.0/elan-$a.tar.gz" -o "$d/elan.tar.gz"
+          echo "$sum  $d/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$d/elan.tar.gz" -C "$d"
+          "$d/elan-init" -y --default-toolchain none
         fi
         echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
     - name: Set a commit identity if none is set

@@ -2,7 +2,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { callModel, pickProvider, parseReply, SYSTEM } from "../src/agent.mjs";
+import { callModel, pickProvider, parseReply, splitCommand, SYSTEM } from "../src/agent.mjs";
 
 const REPLY = JSON.stringify({ edits: [{ file: "Foo.lean", old: "a", new: "b", label: "rename", reason: "r" }] });
 let server, base, seen = [], next = null;
@@ -89,4 +89,21 @@ test("provider choice: --no-agent beats any key, anthropic beats openrouter, no 
     assert.equal(pickProvider({ agent: "auto" }).name, "anthropic");
     delete process.env.ANTHROPIC_API_KEY; delete process.env.OPENROUTER_API_KEY;
     assert.equal(pickProvider({ agent: "auto" }), null);
+  }));
+
+test("LEANBUMP_AGENT_CMD: split into a program and arguments, quotes group words, nothing is shell-interpreted", () => {
+  assert.deepEqual(splitCommand("my-model --temp 0"), ["my-model", "--temp", "0"]);
+  assert.deepEqual(splitCommand(`run "a b" 'c d' ""`), ["run", "a b", "c d", ""]);
+  assert.deepEqual(splitCommand("cat | tee $HOME/x"), ["cat", "|", "tee", "$HOME/x"]);
+  assert.throws(() => splitCommand("x 'open"), /unclosed quote/);
+  assert.throws(() => splitCommand("   "), /empty/);
+});
+
+test("LEANBUMP_AGENT_CMD: the program gets the request on stdin with no shell in between", () =>
+  withEnv({ LEANBUMP_AGENT_CMD: `${JSON.stringify(process.execPath)} -e "process.stdin.pipe(process.stdout)" ; echo injected` }, async () => {
+    const p = pickProvider({ agent: "auto" });
+    assert.equal(p.name, "cmd");
+    const r = await callModel(p, "hello");
+    // The program echoes its stdin; "; echo injected" reached it as arguments, never as a second shell command.
+    assert.deepEqual(JSON.parse(r.text), { system: SYSTEM, prompt: "hello" });
   }));
