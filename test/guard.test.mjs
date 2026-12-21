@@ -25,7 +25,8 @@ test("sorry and admit are refused when added, not when kept or removed", () => {
   assert.equal(rule("A.lean", "sorry", "by simp"), null);
   assert.equal(rule("A.lean", "-- TODO sorry\nby simp", "-- TODO sorry\nby simpa"), null);
   assert.equal(rule("A.lean", "by simp", "by simp -- no sorry needed"), null); // a comment is not a proof
-  assert.equal(rule("A.lean", "x", "sorryAx"), null);
+  assert.equal(rule("A.lean", "x", "sorryAx"), "sorry"); // sorryAx is the term sorry elaborates to
+  assert.equal(rule("A.lean", "x", "exact mySorryAx h"), null); // a name that only contains it is not
 });
 
 test("an axiom declaration is refused; the word in a name is not", () => {

@@ -49,7 +49,7 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: grain64-labs/leanbump@v7
+      - uses: grain64-labs/leanbump@v8
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}   # optional
 ```
@@ -58,7 +58,7 @@ jobs:
 
 Then tick **Allow GitHub Actions to create and approve pull requests** in Settings → Actions → General. Green at the target: a pull request with one commit per release and every change labelled. Part of the way: the releases that build, plus each error left at the next one with its goal state. None: an issue with that list. Many releases behind: each run stops at its `time-budget` (240 minutes) with the releases that build, and the next run continues the same branch and pull request. Inputs, outputs and what is uploaded: [grain64.com/leanbump/docs/ci/](https://grain64.com/leanbump/docs/ci/).
 
-`v7` is the tag of this release (package version 0.7.0); v1 to v6 are the earlier releases of this repository. To run exactly the code you reviewed, pin the commit SHA the tag points to instead of the tag.
+`v8` is the tag of this release (package version 0.8.0); v1 to v7 are the earlier releases of this repository. To run exactly the code you reviewed, pin the commit SHA the tag points to instead of the tag.
 
 **Try it without write access.** With `dry-run: "true"` the action bumps and repairs as usual, but pushes nothing, uploads nothing and opens nothing. The pull request body goes to the job summary and to a file whose path is the `pr-body` output, so the job needs only `permissions: contents: read` and no secret. This repository runs exactly that at every push ([.github/workflows/verify.yml](.github/workflows/verify.yml)): on GitHub's own runner, the action moves a one-file project from Mathlib v4.35.0 to v4.36.0 with no model key, and keeps the report and the pull request body as an artifact. That check does not cover pushing the branch or opening the pull request. Those need the `contents: write` and `pull-requests: write` permissions above, in your own repository.
 
@@ -69,7 +69,7 @@ Then tick **Allow GitHub Actions to create and approve pull requests** in Settin
 3. If a model key is set, an agent loop on what is left: the model sees each error with its goal state and the lines around it, may ask to read a file or grep Mathlib's sources, and answers with exact-match edits. An edit whose `old` text is not found exactly once is rejected; an iteration that makes the build worse is reverted. At most 8 model calls per release (`--max-iters`).
 4. Green: one commit for that release, then the next release. Not green: the tree is reset to the last green release, the attempt is kept on a branch `leanbump/attempt-v4.N.0`, and the run stops.
 
-A guard refuses any model edit a maintainer could not merge: one that adds `sorry`, `admit`, an `axiom`, `native_decide` (also `decide +native` and `Lean.ofReduceBool`) or a new or raised `maxHeartbeats`, or that touches `.lake/`, `lake-packages/`, `lean-toolchain`, `lakefile.*` or `lake-manifest.json` at any depth (only the pin move changes those). The model is told why, and the PR body lists every refused edit.
+A guard refuses any model edit a maintainer could not merge: one that adds `sorry` (or `sorryAx`, or the `stop` tactic), `admit`, an `axiom`, `native_decide` (also `decide +native`, `bv_decide`, `Lean.ofReduceBool` and `Lean.ofReduceNat`) or a new or raised `maxHeartbeats`, or that touches `.lake/`, `lake-packages/`, `lean-toolchain`, `lakefile.*` or `lake-manifest.json` at any depth (only the pin move changes those). The model is told why, and the PR body lists every refused edit.
 
 ## The report
 

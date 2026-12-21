@@ -2,16 +2,17 @@
 //   - it touches a file outside the project's own sources: anything under .lake/ or lake-packages/ (dependency
 //     checkouts, which a fresh clone fetches again, so an edit there is lost and the "green" was not real), or the pin
 //     files lean-toolchain, lakefile.* and lake-manifest.json (only leanbump's mechanical pin move may change those);
-//   - it adds sorry, admit, an axiom declaration, native_decide, `decide +native` or Lean.ofReduceBool;
+//   - it adds sorry (or sorryAx, or the `stop` tactic), admit, an axiom declaration, native_decide, `decide +native`,
+//     bv_decide, Lean.ofReduceBool or Lean.ofReduceNat;
 //   - it adds or raises set_option maxHeartbeats / synthInstance.maxHeartbeats (0 means no limit, the highest value).
 // Pure functions; src/run.mjs records every refusal and tells the model why in the next round.
 
 export const RULES = {
   "protected-path": "edits outside the project's own sources (.lake/, lake-packages/, lean-toolchain, lakefile.*, lake-manifest.json, at any depth) are not allowed; only the pin move changes those",
-  sorry: "adds sorry",
+  sorry: "adds sorry (or sorryAx, or the stop tactic, which closes every remaining goal with sorry)",
   admit: "adds admit",
   axiom: "adds an axiom declaration",
-  native_decide: "adds native_decide, decide +native or ofReduceBool (it trusts the compiler, not the kernel)",
+  native_decide: "adds native_decide, decide +native, bv_decide, ofReduceBool or ofReduceNat (it trusts the compiler, not the kernel)",
   maxHeartbeats: "adds or raises set_option maxHeartbeats",
   "synthInstance.maxHeartbeats": "adds or raises set_option synthInstance.maxHeartbeats",
 };
@@ -39,12 +40,20 @@ export function stripComments(s) {
 }
 
 const TOKENS = [
-  ["sorry", /(?<![\w.'])sorry(?![\w'])/g],
+  // sorry and the sorryAx term it elaborates to (`exact sorryAx _ false` builds with the same warning)
+  ["sorry", /(?<![\w.'])sorry(?![\w'])|(?<![\w'])sorryAx(?![\w'])/g],
+  // the `stop` tactic: a core macro for `repeat sorry`. Any bare `stop` token outside comments counts, so combinators
+  // (`all_goals stop`, `try stop`, `first | stop | simp`) are caught too. `h.stop`, `stop_lemma`, `nonstop` do not count.
+  ["sorry", /(?<![\w.'])stop(?![\w'])/g],
+  // metaprogram spellings of sorry: `run_tac do Lean.Elab.admitGoal …` and `Lean.Meta.mkSorry`
+  ["sorry", /(?<![\w'])(?:admitGoal|mkSorry)(?![\w'])/g],
   ["admit", /(?<![\w.'])admit(?![\w'])/g],
-  // native_decide and its newer spellings: `decide +native`, `native := true`, and the Lean.ofReduceBool it expands to
-  ["native_decide", /(?<![\w.'])native_decide(?![\w'])|\+native(?![\w'])|(?<![\w'])native\s*:=\s*true(?![\w'])|(?<![\w'])(?:Lean\.)?ofReduceBool(?![\w'])/g],
-  // an axiom declaration: `axiom foo : P`, with optional attributes and modifiers before it
-  ["axiom", /^[ \t]*(?:@\[[^\]\n]*\][ \t]*)?(?:(?:private|protected|noncomputable|unsafe)[ \t]+)*axiom[ \t]+[^\s:]/gm],
+  // native_decide and its newer spellings: `decide +native`, `native := true`, the Lean.ofReduceBool it expands to,
+  // its Nat twin Lean.ofReduceNat (both core axioms that trust the compiler), and bv_decide, whose proof adds a <decl>._native.bv_decide.ax_* axiom through ofReduceBool
+  ["native_decide", /(?<![\w.'])native_decide(?![\w'])|(?<![\w.'])bv_decide(?![\w'])|\+native(?![\w'])|(?<![\w'])native\s*:=\s*true(?![\w'])|(?<![\w'])(?:Lean\.)?ofReduce(?:Bool|Nat)(?![\w'])/g],
+  // an axiom declaration: `axiom foo : P`. `axiom` is a reserved keyword that only starts a command, so it counts
+  // anywhere (also after other code on the same line), not only at the start of a line
+  ["axiom", /(?<![\w.'«])axiom[ \t]+[^\s:]/g],
 ];
 const count = (s, re) => (s.match(re) || []).length;
 
